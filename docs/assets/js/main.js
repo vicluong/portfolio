@@ -143,7 +143,7 @@
   tabsEl.innerHTML = data.projects
     .map((p) => {
       return `
-        <a class="project-tab" href="#work/${p.id}" role="tab" id="tab-${p.id}" aria-controls="project-detail" aria-selected="false">
+        <a class="project-tab ${p.featured ? "is-featured" : "is-minor"}" href="#work/${p.id}" role="tab" id="tab-${p.id}" aria-controls="project-detail" aria-selected="false">
           <span class="project-tab-arrow">${arrowIcon}</span>
           <span class="project-tab-title">${esc(p.title)}</span>
           <span class="project-tab-meta">${esc(p.category)}</span>

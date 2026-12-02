@@ -11,6 +11,14 @@
   --inverse-muted: rgba(10,10,10,.6);
   --nav-bg: rgba(10,10,10,.78);
   --dot: #3a3a3a;
+  --feature-bg: #141b24;
+  --feature-bg-2: #1a2430;
+  --feature-line: #26323f;
+  --feature-muted: #8ea2b6;
+  --minor-bg: #1a1713;
+  --minor-bg-2: #221d18;
+  --minor-line: #322b23;
+  --minor-muted: #ad9f8c;
 
   --r-xl: 32px;
   --r-lg: 24px;
@@ -234,13 +242,25 @@ button { font: inherit; color: inherit; }
 .bar-desc { display: none; }
 /* Featured projects: taller collapsed bars with a bigger name */
 .bar.is-featured { min-height: 84px; }
-.bar.is-featured:not(.is-active) { flex-grow: 1.7; }
+.bar.is-featured:not(.is-active) {
+  flex-grow: 1.7;
+  background: linear-gradient(100deg, var(--feature-bg-2), var(--feature-bg) 70%);
+  border-color: var(--feature-line);
+}
+.bar.is-featured:not(.is-active):hover { border-color: var(--feature-muted); }
+.bar.is-featured:not(.is-active) .bar-cat { color: var(--feature-muted); }
+.bar.is-featured:not(.is-active) .bar-arrow { border-color: var(--feature-line); }
 .bar.is-featured:not(.is-active) .bar-title { font-size: clamp(21px, 2vw, 28px); }
-.bar:not(.is-featured):not(.is-active) { flex-grow: .5; }
+.bar:not(.is-featured):not(.is-active) {
+  flex-grow: .5;
+  background: linear-gradient(100deg, var(--minor-bg-2), var(--minor-bg) 70%);
+  border-color: var(--minor-line);
+}
+.bar:not(.is-featured):not(.is-active):hover { border-color: var(--minor-muted); }
 .bar:not(.is-featured):not(.is-active) .bar-head { min-height: 42px; }
 .bar:not(.is-featured):not(.is-active) .bar-title { font-size: clamp(17px, 1.45vw, 21px); font-weight: 800; }
-.bar:not(.is-featured):not(.is-active) .bar-cat { font-size: 12px; }
-.bar:not(.is-featured):not(.is-active) .bar-arrow { width: 30px; height: 30px; }
+.bar:not(.is-featured):not(.is-active) .bar-cat { font-size: 12px; color: var(--minor-muted); }
+.bar:not(.is-featured):not(.is-active) .bar-arrow { width: 30px; height: 30px; border-color: var(--minor-line); }
 .bar:not(.is-featured) { min-height: 44px; }
 .bar-arrow {
   margin-left: auto;
@@ -355,7 +375,14 @@ button { font: inherit; color: inherit; }
 }
 .project-tab-arrow svg { width: 14px; height: 14px; }
 .project-tab:hover .project-tab-arrow { transform: rotate(-45deg); }
-.project-tab[aria-selected="true"] { background: var(--fg); color: var(--inverse-fg); }
+/* Featured projects get the slate tint, the rest the warm taupe, matching the landing bars */
+.project-tab.is-featured { background: linear-gradient(100deg, var(--feature-bg-2), var(--feature-bg) 70%); border-color: var(--feature-line); }
+.project-tab.is-featured .project-tab-meta { color: var(--feature-muted); }
+.project-tab.is-featured:hover { border-color: var(--feature-muted); }
+.project-tab.is-minor { background: linear-gradient(100deg, var(--minor-bg-2), var(--minor-bg) 70%); border-color: var(--minor-line); }
+.project-tab.is-minor .project-tab-meta { color: var(--minor-muted); }
+.project-tab.is-minor:hover { border-color: var(--minor-muted); }
+.project-tab[aria-selected="true"] { background: var(--fg); color: var(--inverse-fg); border-color: transparent; }
 .project-tab[aria-selected="true"] .project-tab-meta { color: var(--inverse-muted); }
 .project-tab[aria-selected="true"] .project-tab-arrow { background: var(--inverse-fg); color: var(--fg); transform: rotate(90deg); }
 
