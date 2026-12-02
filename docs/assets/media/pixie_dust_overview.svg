@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" font-family="Manrope, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>Pixie Dust pipeline overview</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#5a5a5a"/>
+    </marker>
+  </defs>
+  <style>
+    .box { fill: #0a0a0a; stroke: #333; stroke-width: 2; }
+    .ln { stroke: #3a3a3a; stroke-width: 2; fill: none; }
+    .flow { stroke: #5a5a5a; stroke-width: 2; fill: none; marker-end: url(#a); }
+    .t { fill: #fafafa; font-weight: 700; }
+    .m { fill: #8a8a8a; font-weight: 600; }
+    .lbl { fill: #8a8a8a; font-weight: 700; font-size: 15px; letter-spacing: 2.5px; }
+  </style>
+
+  <!-- DCCs -->
+  <text class="lbl" x="600" y="44" text-anchor="middle">RUNS INSIDE</text>
+  <g font-size="24">
+    <rect class="box" x="230" y="66" width="200" height="62" rx="31"/><text class="t" x="330" y="105" text-anchor="middle">Maya</text>
+    <rect class="box" x="500" y="66" width="200" height="62" rx="31"/><text class="t" x="600" y="105" text-anchor="middle">Houdini</text>
+    <rect class="box" x="770" y="66" width="200" height="62" rx="31"/><text class="t" x="870" y="105" text-anchor="middle">Nuke</text>
+  </g>
+  <path class="ln" d="M330 128V170M600 128V170M870 128V170"/>
+
+  <!-- Core -->
+  <rect x="140" y="170" width="920" height="104" rx="28" fill="#fafafa"/>
+  <text x="600" y="217" text-anchor="middle" font-size="36" font-weight="800" fill="#0a0a0a" letter-spacing="-1">Pixie Dust</text>
+  <text x="600" y="251" text-anchor="middle" font-size="18" font-weight="600" fill="#555">One shared Qt interface · a DCC adapter per application</text>
+
+  <!-- Stages -->
+  <path class="ln" d="M600 274V318M135 318H1065M135 318V350M323 318V350M511 318V350M699 318V350M887 318V350M1065 318V350"/>
+  <g font-size="21">
+    <rect class="box" x="48" y="350" width="174" height="140" rx="24"/>
+    <text class="m" x="72" y="390" font-size="15">01</text><text class="t" x="72" y="440">Creation</text><text class="m" x="72" y="468" font-size="15">assets · shots</text>
+
+    <rect class="box" x="236" y="350" width="174" height="140" rx="24"/>
+    <text class="m" x="260" y="390" font-size="15">02</text><text class="t" x="260" y="440">Assignment</text><text class="m" x="260" y="468" font-size="15">artists · progress</text>
+
+    <rect class="box" x="424" y="350" width="174" height="140" rx="24"/>
+    <text class="m" x="448" y="390" font-size="15">03</text><text class="t" x="448" y="440">Production</text><text class="m" x="448" y="468" font-size="15">my tasks · files</text>
+
+    <rect class="box" x="612" y="350" width="174" height="140" rx="24"/>
+    <text class="m" x="636" y="390" font-size="15">04</text><text class="t" x="636" y="440">Save</text><text class="m" x="636" y="468" font-size="15">versioned WIP</text>
+
+    <rect class="box" x="800" y="350" width="174" height="140" rx="24"/>
+    <text class="m" x="824" y="390" font-size="15">05</text><text class="t" x="824" y="440">Publish</text><text class="m" x="824" y="468" font-size="15">.mb · .usd · .fbx</text>
+
+    <rect class="box" x="988" y="350" width="174" height="140" rx="24"/>
+    <text class="m" x="1012" y="390" font-size="15">06</text><text class="t" x="1012" y="428">Import /</text><text class="t" x="1012" y="454">Reference</text><text class="m" x="1012" y="478" font-size="15">latest publishes</text>
+  </g>
+
+  <!-- Down to disk -->
+  <path class="flow" d="M135 490V566"/><path class="flow" d="M323 490V566"/><path class="flow" d="M511 490V566"/><path class="flow" d="M699 490V566"/><path class="flow" d="M887 490V566"/>
+  <path class="flow" d="M1075 566V494"/>
+
+  <!-- Storage -->
+  <rect class="box" x="48" y="568" width="1114" height="150" rx="28" stroke-dasharray="8 8"/>
+  <text class="lbl" x="84" y="612">PROJECT ON DISK</text>
+  <text class="t" x="84" y="656" font-size="22">assets/  ·  sequences/  ·  wip/  ·  publish/</text>
+  <text class="m" x="84" y="690" font-size="18">assignment.json  ·  users.json  ·  config.json</text>
+</svg>

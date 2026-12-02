@@ -1,0 +1,308 @@
+/*
+ * ─────────────────────────────────────────────────────────────────────────────
+ *  PORTFOLIO CONTENT
+ *  Everything on the site is driven from this file. Edit text, add projects,
+ *  add tools or swap images here — no need to touch index.html / main.js.
+ *
+ *  Images live in docs/assets/media/. Reference them as "assets/media/<file>".
+ *  Any tool with at least one image automatically appears in the home carousel.
+ * ─────────────────────────────────────────────────────────────────────────────
+ */
+
+const REPO = "https://github.com/vicluong/portfolio";
+const ALA_CODE = `${REPO}/tree/main/ala_pipeline`;
+const PIXIE_CODE = "https://github.com/vicluong/pixie-dust";
+
+window.PORTFOLIO = {
+  name: "Victor Luong",
+  role: "Pipeline Technical Director", // TODO: set the exact role you're applying for
+  blurb:
+    "Pipeline and tools developer. Most recently maintaining, expanding and optimising the pipeline at UTS Animal Logic Academy across Maya, Houdini, Nuke, Katana, RV and USD.",
+  github: REPO,
+  linkedin: "https://www.linkedin.com/in/victor-luong-82479b2b7",
+
+  projects: [
+    {
+      id: "ala-pipeline",
+      title: "ALA Pipeline",
+      category: "Studio Pipeline",
+      builtWith: ["Python", "Maya", "Houdini", "Nuke", "Katana", "RV", "USD", "ShotGrid", "Tractor"],
+      description:
+        "Maintained, expanded upon and optimised the pipeline at UTS Animal Logic Academy. Below are the tools I built or co-built, from render submission and texture transfer to review and validation.",
+      links: [{ label: "Browse the code", url: ALA_CODE }],
+      codeFallback: ALA_CODE, // "View code" target for tools without their own `code` link
+      tools: [
+        {
+          id: "karma-lighting-submission",
+          name: "Karma Lighting Submission",
+          builtWith: ["Tractor", "Houdini", "Nuke"],
+          description:
+            "Developed a pipeline between Houdini and Nuke that provides users with various render settings before automatically rendering denoised frames that then connect to Nuke review tools.",
+          code: `${ALA_CODE}/karma_lighting_submission`,
+          media: [{ src: "assets/media/karma_lighting_submission.png", alt: "Karma Lighting Submission interface" }],
+        },
+        {
+          id: "mari-to-houdini",
+          name: "Mari to Houdini Pipeline",
+          builtWith: ["Mari", "Houdini"],
+          description:
+            "Developed a pipeline between Mari and Houdini that streamlines the transfer of textures, automating the process of import and material setup while seamlessly integrating with the current ALA pipeline infrastructure.",
+          code: `${ALA_CODE}/mari_to_houdini_pipeline`,
+          media: [
+            { src: "assets/media/mari_to_houdini_pipeline_preview1.png", alt: "Mari channel export" },
+            { src: "assets/media/mari_to_houdini_pipeline_preview2.png", alt: "Houdini texture importer" },
+          ],
+        },
+        {
+          id: "netcopy",
+          name: "NetCopy",
+          builtWith: ["Maya", "Houdini", "Katana", "Nuke"],
+          description:
+            "Developed a cross-DCC tool that can quickly transfer assets, animations and nodes to other desktops that share the same disk space.",
+          code: `${ALA_CODE}/netcopy`,
+          media: [{ src: "assets/media/netcopy1.png", alt: "NetCopy interface" }],
+        },
+        {
+          id: "karmaboy",
+          name: "Karmaboy",
+          builtWith: ["Houdini", "USD"],
+          description:
+            "Developed an automated procedure that runs when a USD layout or animation is published and fully renders the scene in Karma.",
+          code: `${ALA_CODE}/karmaboy`,
+          media: [],
+        },
+        {
+          id: "focal-point-tracking",
+          name: "Focal Point Tracking",
+          builtWith: ["Maya"],
+          description:
+            "Developed a tool that allows for the quick manipulation of the depth of field based on the location of a focal point locator.",
+          code: `${ALA_CODE}/focal_point_tracking`,
+          media: [{ src: "assets/media/focal_point_tracker1.png", alt: "Focal point locator driving camera depth of field" }],
+        },
+        {
+          id: "comp-builder-light-groups",
+          name: "Comp Builder: Light Groups",
+          builtWith: ["Nuke"],
+          description: "Extended the existing comp builder tool to support the manipulation of light groups.",
+          media: [],
+        },
+        {
+          id: "comp-jumper",
+          name: "Comp Jumper",
+          builtWith: ["Nuke", "ShotGrid"],
+          description:
+            "Developed a Nuke tool that copies the current comp to any other shot as its next WIP version, automatically repointing Read nodes to that shot's latest lighting passes and plates, swapping in the correct cameras and setting the frame range.",
+          code: `${ALA_CODE}/comp_jumper`,
+          media: [{ src: "assets/media/comp_jumper.gif", alt: "Comp Jumper copying a comp to another shot" }],
+        },
+        {
+          id: "rv-tools",
+          name: "RV Tools",
+          builtWith: ["RV", "ShotGrid"],
+          description:
+            "Developed a set of RV tools under an ALA Tools menu: update any or all loaded shots to their latest version, step versions up or down, and import sequences and shots directly from ShotGrid.",
+          code: `${ALA_CODE}/rv_plugins`,
+          media: [
+            { src: "assets/media/rv_update_shot.gif", alt: "Updating shots to latest version in RV", caption: "Update to latest version" },
+            { src: "assets/media/rv_increment_version_up.gif", alt: "Incrementing a shot version in RV", caption: "Increment version" },
+            { src: "assets/media/rv_shot_importer.gif", alt: "Importing shots from ShotGrid into RV", caption: "Shot importer" },
+          ],
+        },
+        {
+          id: "anim-usd-rollout",
+          name: "Animation USD Rollout",
+          builtWith: ["Maya", "ShotGrid", "USD"],
+          description:
+            "Co-developed a tool that allows for any USD rig publishes to propagate their changes to the relevant USD animations.",
+          media: [{ src: "assets/media/anim_usd_rollout1.png", alt: "Animation USD Rollout" }],
+        },
+        {
+          id: "modelling-template-qc",
+          name: "Modelling Template for QC",
+          builtWith: ["Houdini"],
+          description: "Co-developed a modelling template for use in Houdini for QC.",
+          media: [{ src: "assets/media/modelling_template_for_qc1.png", alt: "Houdini modelling QC template" }],
+        },
+        {
+          id: "external-node-validation",
+          name: "External Node Validation",
+          builtWith: ["Maya", "ShotGrid"],
+          description:
+            "Implemented a validation check that ensures artists don't affect their submissions with external nodes, unless specified otherwise.",
+          media: [
+            { src: "assets/media/external_node_validation1.png", alt: "External node validation failure" },
+            { src: "assets/media/external_node_validation2.png", alt: "External node validation options" },
+          ],
+        },
+        {
+          id: "geo-sequence-clips",
+          name: "Geometry Sequence Clips",
+          builtWith: ["Houdini", "USD"],
+          description:
+            "Implemented the optional use of geometry sequence clips to save disk space and reuse animation clips.",
+          media: [
+            { src: "assets/media/geo_clip_sequence3.png", alt: "Geometry sequence clips in a Houdini network" },
+            { src: "assets/media/geo_clip_sequence2.png", alt: "Geometry sequence clip settings" },
+            { src: "assets/media/geo_clip_sequence1.png", alt: "Geometry sequence clip toggle" },
+          ],
+        },
+        {
+          id: "draft-deletion",
+          name: "Draft Deletion",
+          builtWith: ["Houdini", "ShotGrid"],
+          description: "Implemented the ability to tag renders in ShotGrid and then delete them later on.",
+          media: [{ src: "assets/media/draft_deletion.png", alt: "Draft deletion tagging in ShotGrid" }],
+        },
+      ],
+    },
+    {
+      id: "pixie-dust",
+      title: "Pixie Dust",
+      category: "Collaborative",
+      role: "Pipeline developer",
+      team: "Friday Short Film, UTS Animal Logic Academy 2026",
+      builtWith: ["Python", "Qt", "Maya", "Houdini", "Katana", "Nuke"],
+      description:
+        "The production pipeline for the Friday Short Film at UTS Animal Logic Academy. Pixie Dust is one toolset that runs inside each DCC and handles folder creation, task assignment, versioning and publishing. Artists spend their time on shots instead of file management, and production always knows who is working on what.",
+      media: [
+        {
+          src: "assets/media/pixie_dust_overview.svg",
+          alt: "Diagram: Pixie Dust runs inside Maya, Houdini and Nuke and moves work through Creation, Assignment, Production, Save, Publish and Import stages backed by a shared project folder",
+        },
+      ],
+      links: [{ label: "View on GitHub", url: PIXIE_CODE }],
+      sectionsLabel: "Tools",
+      tools: [
+        {
+          id: "creation",
+          name: "Creation",
+          builtWith: ["Python", "Qt"],
+          description:
+            "Creates assets, sequences, shots and shot tasks from one panel. Each one gets the project's standard folder structure automatically, with the right department steps for its asset type, so every file has a predictable home from day one.",
+          code: `${PIXIE_CODE}/blob/main/core/pixie_dust_ui/creation_ui.py`,
+          media: [],
+        },
+        {
+          id: "assignment",
+          name: "Assignment",
+          builtWith: ["Python", "Qt"],
+          description:
+            "Lets production assign assets and shot tasks to artists and toggle their progress. Assignments are stored as shared JSON, giving the whole crew a single source of truth for who owns what.",
+          code: `${PIXIE_CODE}/blob/main/core/pixie_dust_ui/assignment_ui.py`,
+          media: [],
+        },
+        {
+          id: "production",
+          name: "Production",
+          builtWith: ["Maya", "Houdini", "Nuke"],
+          description:
+            "The artist's home base, with My Tasks, Assets and Shots / Sequences views. Artists pick a task, browse every WIP and published version side by side, and open an existing file or start a correctly named new one.",
+          code: `${PIXIE_CODE}/blob/main/core/pixie_dust_ui/production_ui.py`,
+          media: [],
+        },
+        {
+          id: "save",
+          name: "Save",
+          builtWith: ["Maya", "Houdini"],
+          description:
+            "Versioned saving with a live file name preview. Before writing anything, it checks that the scene belongs to a valid asset or shot and actually has unsaved changes, then saves to the next available version (or one the artist picks).",
+          code: `${PIXIE_CODE}/blob/main/core/pixie_dust_ui/save_ui.py`,
+          media: [],
+        },
+        {
+          id: "publish",
+          name: "Publish",
+          builtWith: ["Maya", "USD"],
+          description:
+            "Publishes work for review and hand-off to the next department. Maya binary and USD exports are always written, and FBX or OBJ can be added per publish.",
+          code: `${PIXIE_CODE}/blob/main/core/pixie_dust_ui/publish_ui.py`,
+          media: [],
+        },
+        {
+          id: "import-reference",
+          name: "Import / Reference",
+          builtWith: ["Maya"],
+          description:
+            "Browses the latest publishes of any asset and brings them into the current scene, either imported or referenced, so departments always build on approved work.",
+          code: `${PIXIE_CODE}/blob/main/core/pixie_dust_ui/import_ui.py`,
+          media: [],
+        },
+      ],
+    },
+    {
+      id: "snake-break",
+      title: "Snake Break",
+      category: "Collaborative",
+      role: "Programmer & level designer",
+      team: "Infynidas, a team of five",
+      builtWith: ["Unreal Engine"],
+      description:
+        "Become the Snake King of Woodburr. Drag and launch a floppy, physics-driven snake through fully destructible 3D environments, smash everything in your path and send the townsfolk running. Made for SnakeJam at SXSW Sydney 2025, Snake Break was shortlisted and displayed at the SXSW Sydney Games Festival. It's out now for Windows and macOS.",
+      media: [{ src: "assets/media/snake_break_station.jpg", alt: "Snake Break: the snake lined up for a launch on a train platform" }],
+      links: [
+        { label: "Play on itch.io", url: "https://kinetic-magic.itch.io/snake-break" },
+        { label: "Jam entry", url: "https://itch.io/jam/snakejam/rate/3863691" },
+      ],
+      sectionsLabel: "Highlights",
+      tools: [
+        {
+          id: "destruction",
+          name: "Everything breaks",
+          description:
+            "Every level is fully destructible. Shelves topple, books scatter and every impact racks up points toward a three-star score, which rewards the most chaotic launches.",
+          media: [{ src: "assets/media/snake_break_library.jpg", alt: "Bookshelves collapsing in the library level with score pop-ups" }],
+        },
+        {
+          id: "townsfolk",
+          name: "Scare the townsfolk",
+          description:
+            "The people of Woodburr react to you. Land near them and they panic and run, which turns the population into another target to chase.",
+          media: [{ src: "assets/media/snake_break_shopper.jpg", alt: "A supermarket worker about to be scared by the snake" }],
+        },
+        {
+          id: "power-ups",
+          name: "Apple power-ups",
+          description:
+            "Four apple power-ups change how each launch plays out, from explosive impacts to scare apples that make your scares stronger, so players have to plan their next turn.",
+          media: [{ src: "assets/media/snake_break_powerup.jpg", alt: "Explosive power-up active next to a scare apple" }],
+        },
+        {
+          id: "levels",
+          name: "Ten levels",
+          description:
+            "Ten levels across different environments and play styles, from train platforms and libraries to supermarkets and warehouses, each with a limited number of turns.",
+          media: [{ src: "assets/media/snake_break_warehouse.jpg", alt: "Warehouse level with racking and a forklift" }],
+        },
+      ],
+    },
+    {
+      id: "maya-material-maker",
+      title: "Maya Material Maker",
+      category: "Collaborative",
+      role: "Tool developer",
+      team: "Built for an ALA student's project",
+      builtWith: ["Python", "Maya"],
+      description:
+        "Point it at a folder of properly named texture maps and it builds the material in Maya. Each map is matched to the right input by its name, so artists can skip wiring up shading networks by hand and go straight to look development.",
+      media: [
+        {
+          src: "assets/media/maya_material_maker_overview.svg",
+          alt: "Diagram: texture maps named BaseColor, Roughness, Metalness, Normal and Height are matched by name and connected to a Maya material",
+        },
+      ],
+      links: [],
+      tools: [],
+    },
+    {
+      id: "maya-tool-suite",
+      title: "Simple Maya Tool Suite",
+      category: "Personal",
+      builtWith: ["Maya"],
+      description:
+        "A simple suite of tools for use in Maya. Some examples include quick module reloading, mesh duplication around a point and auto fill.",
+      links: [{ label: "View on GitHub", url: "https://github.com/vicluong/maya-tools" }],
+      tools: [],
+    },
+  ],
+};
