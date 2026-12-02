@@ -44,7 +44,8 @@
     const tool = (p.tools || []).find((t) => t.media && t.media.length);
     return tool ? asImage(tool.media[0]) : null;
   }
-  const firstSentence = (s = "") => (s.match(/^.*?[.!?](?=\s|$)/) || [s])[0];
+  const isVideo = (src = "") => /\.(mp4|webm)$/i.test(src);
+  const firstSentence =(s = "") => (s.match(/^.*?[.!?](?=\s|$)/) || [s])[0];
 
   const bars = {
     root: $("#project-bars"),
@@ -61,8 +62,14 @@
         .map(
           ({ p, c }) => `
           <a class="bar${c.fit === "contain" ? " is-contain" : ""}${p.featured ? " is-featured" : ""}" href="#work/${p.id}">
-            <img class="bar-media" alt="${esc(c.alt || p.title)}" draggable="false"
-                 data-src="${esc(c.src)}" style="object-position:${esc(c.position || "center")}" />
+            ${
+              isVideo(c.src)
+                ? `<video class="bar-media" aria-label="${esc(c.alt || p.title)}" muted loop playsinline preload="none"
+                     ${c.poster ? `poster="${esc(c.poster)}"` : ""} data-src="${esc(c.src)}"
+                     style="object-position:${esc(c.position || "center")}"></video>`
+                : `<img class="bar-media" alt="${esc(c.alt || p.title)}" draggable="false"
+                     data-src="${esc(c.src)}" style="object-position:${esc(c.position || "center")}" />`
+            }
             <span class="bar-head">
               <span class="bar-text">
                 <span class="bar-cat">${esc(p.category)}</span>
@@ -97,9 +104,20 @@
         const on = j === i;
         bar.classList.toggle("is-active", on);
         bar.setAttribute("aria-current", on ? "true" : "false");
-        const img = $(".bar-media", bar);
-        // Load the image the first time its bar opens, and restart GIFs from their first frame.
-        if (on) img.src = img.dataset.src;
+        const media = $(".bar-media", bar);
+        if (media.tagName === "VIDEO") {
+          // Videos behave like GIFs: load on first open, play from the start while open, pause when closed.
+          if (on) {
+            if (!media.getAttribute("src")) media.src = media.dataset.src;
+            media.currentTime = 0;
+            if (!reduceMotion) media.play().catch(() => {});
+          } else if (media.getAttribute("src")) {
+            media.pause();
+          }
+        } else if (on) {
+          // Load the image the first time its bar opens, and restart GIFs from their first frame.
+          media.src = media.dataset.src;
+        }
       });
     },
   };

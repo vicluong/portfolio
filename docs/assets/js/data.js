@@ -10,6 +10,7 @@
  *  bar shows on the landing page. position → CSS object-position (e.g. "top left");
  *  fit: "contain" stops diagrams being cropped. Without a cover, the project's first image
  *  (or first tool image) is used; projects with no images at all are left out.
+ *  A cover can be an .mp4/.webm (plays muted and looping like a GIF; `poster` is its still).
  *  `summary` is the one-or-two-line description shown on a bar while it's open
  *  (falls back to the first sentence of `description`). `featured: true` makes a project's bar larger.
  * ─────────────────────────────────────────────────────────────────────────────
@@ -271,7 +272,7 @@ window.PORTFOLIO = {
       featured: true, // shown larger on the home page
       title: "Snake Break",
       category: "Game",
-      cover: { src: "assets/media/snake_break_station.jpg", alt: "Snake Break: the snake lined up for a launch on a train platform" },
+      cover: { src: "assets/media/snake_break.mp4", poster: "assets/media/snake_break_station.jpg", alt: "Snake Break gameplay" },
       summary:
         "A physics-driven Unreal game made for SnakeJam, shortlisted and shown at the SXSW Sydney Games Festival. I was a programmer and level designer.",
       role: "Programmer & level designer",
