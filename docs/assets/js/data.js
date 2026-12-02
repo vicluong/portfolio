@@ -39,7 +39,10 @@ window.PORTFOLIO = {
           description:
             "Developed a pipeline between Houdini and Nuke that provides users with various render settings before automatically rendering denoised frames that then connect to Nuke review tools.",
           code: `${ALA_CODE}/karma_lighting_submission`,
-          media: [{ src: "assets/media/karma_lighting_submission.png", alt: "Karma Lighting Submission interface" }],
+          media: [
+            { src: "assets/media/karma_lighting_submission.png", alt: "Karma Lighting Submission interface" },
+            { src: "assets/media/direct_submission.gif", alt: "Lighting Farm Submitter node in Houdini Solaris" },
+          ],
         },
         {
           id: "mari-to-houdini",
@@ -70,7 +73,9 @@ window.PORTFOLIO = {
           description:
             "Developed an automated procedure that runs when a USD layout or animation is published and fully renders the scene in Karma.",
           code: `${ALA_CODE}/karmaboy`,
-          media: [],
+          media: [
+            { src: "assets/media/karmaboy_render.gif", alt: "Karmaboy render sheet with high and low key lighting and AOVs" },
+            { src: "assets/media/karmaboy_anim_layout.png", alt: "Karmaboy animation / layout render template in Solaris" },          ],
         },
         {
           id: "comp-jumper",

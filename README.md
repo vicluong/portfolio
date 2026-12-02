@@ -26,6 +26,8 @@ Developed a pipeline between Houdini and Nuke that provides users with various r
 
 <p align="center">
   <img src="docs/assets/media/karma_lighting_submission.png" width="50%" alt="Karma Lighting Submission">
+  <br>
+  <img src="docs/assets/media/direct_submission.gif" width="40%" alt="Karma Lighting Submission - Farm Submitter node">
 </p>
 
 ---

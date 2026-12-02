@@ -26,6 +26,8 @@ Developed a pipeline between Houdini and Nuke that provides users with various r
 
 <p align="center">
   <img src="../docs/assets/media/karma_lighting_submission.png" width="60%" alt="Karma Lighting Submission">
+  <br>
+  <img src="../docs/assets/media/direct_submission.gif" width="45%" alt="Karma Lighting Submission - Farm Submitter node">
 </p>
 
 ---
@@ -62,7 +64,11 @@ Developed a cross-DCC tool that can quickly transfer assets, animations and node
 
 Developed an automated procedure upon publish of a USD layout / animation that fully renders the scene in Karma.
 
-<!-- Images -->
+<p align="center">
+  <img src="../docs/assets/media/karmaboy_render.gif" width="100%" alt="Karmaboy - Render">
+  <br>
+  <img src="../docs/assets/media/karmaboy_anim_layout.png" width="45%" alt="Karmaboy - Animation / Layout Template">
+</p>
 
 ---
 
