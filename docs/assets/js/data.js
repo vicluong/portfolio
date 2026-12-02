@@ -5,7 +5,13 @@
  *  add tools or swap images here — no need to touch index.html / main.js.
  *
  *  Images live in docs/assets/media/. Reference them as "assets/media/<file>".
- *  Any tool with at least one image automatically appears in the home carousel.
+ *
+ *  Home page: each project can set `cover: { src, alt, position?, fit? }`, the image its
+ *  bar shows on the landing page. position → CSS object-position (e.g. "top left");
+ *  fit: "contain" stops diagrams being cropped. Without a cover, the project's first image
+ *  (or first tool image) is used; projects with no images at all are left out.
+ *  `summary` is the one-or-two-line description shown on a bar while it's open
+ *  (falls back to the first sentence of `description`).
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
@@ -26,6 +32,9 @@ window.PORTFOLIO = {
       id: "ala-pipeline",
       title: "ALA Pipeline",
       category: "Studio Pipeline",
+      cover: { src: "assets/media/comp_jumper.gif", alt: "Comp Jumper copying a comp to another shot in Nuke" },
+      summary:
+        "Tools I built and maintained for the UTS Animal Logic Academy pipeline, from Karma render submission to RV review and Nuke comp tools.",
       builtWith: ["Python", "Maya", "Houdini", "Nuke", "Katana", "RV", "USD", "ShotGrid", "Tractor"],
       description:
         "Maintained, expanded upon and optimised the pipeline at UTS Animal Logic Academy. Below are the tools I built or co-built, from render submission and texture transfer to review and validation.",
@@ -180,6 +189,9 @@ window.PORTFOLIO = {
       id: "pixie-dust",
       title: "Pixie Dust",
       category: "Collaborative",
+      cover: { src: "assets/media/pixie_dust_overview.svg", alt: "Pixie Dust pipeline diagram", fit: "contain" },
+      summary:
+        "A cross-DCC pipeline for the ALA Friday Short Film that automates folder creation, task assignment, versioning and publishing.",
       role: "Pipeline developer",
       team: "Friday Short Film, UTS Animal Logic Academy 2026",
       builtWith: ["Python", "Qt", "Maya", "Houdini", "Katana", "Nuke"],
@@ -254,12 +266,15 @@ window.PORTFOLIO = {
       id: "snake-break",
       title: "Snake Break",
       category: "Collaborative",
+      cover: { src: "assets/media/snake_break_station.jpg", alt: "Snake Break: the snake lined up for a launch on a train platform" },
+      summary:
+        "A physics-driven Unreal game made for SnakeJam, shortlisted and shown at the SXSW Sydney Games Festival. I was a programmer and level designer.",
       role: "Programmer & level designer",
       team: "Infynidas, a team of five",
       builtWith: ["Unreal Engine"],
       description:
         "Become the Snake King of Woodburr. Drag and launch a floppy, physics-driven snake through fully destructible 3D environments, smash everything in your path and send the townsfolk running. Made for SnakeJam at SXSW Sydney 2025, Snake Break was shortlisted and displayed at the SXSW Sydney Games Festival. It's out now for Windows and macOS.",
-      // Main video from the itch.io page. `poster` is what the home carousel shows for it.
+      // Main video from the itch.io page. `poster` is the still used wherever a video can't play.
       media: [
         {
           type: "youtube",
@@ -308,6 +323,9 @@ window.PORTFOLIO = {
       id: "maya-material-maker",
       title: "Maya Material Maker",
       category: "Collaborative",
+      cover: { src: "assets/media/maya_material_maker_overview.svg", alt: "Maya Material Maker diagram", fit: "contain" },
+      summary:
+        "A Maya tool that turns a folder of properly named texture maps into a finished material, built for an ALA student's project.",
       role: "Tool developer",
       team: "Built for an ALA student's project",
       builtWith: ["Python", "Maya"],

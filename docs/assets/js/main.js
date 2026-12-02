@@ -31,122 +31,75 @@
     `<span><a href="${esc(data.github)}" target="_blank" rel="noopener">GitHub</a> · ` +
     `<a href="${esc(data.linkedin)}" target="_blank" rel="noopener">LinkedIn</a></span>`;
 
-  /* ── Carousel ────────────────────────────────────────────────────────── */
-  // Each project's hero image (if any) followed by each of its tools that has an image.
-  // Videos appear in the carousel as their poster image.
-  const slideImg = (m) => (m.type === "youtube" ? m.poster && { src: m.poster, alt: m.alt } : m);
-  const slides = data.projects.flatMap((p) => [
-    ...(p.media && p.media.length && slideImg(p.media[0])
-      ? [{ project: p, label: p.category, title: p.title, href: `#work/${p.id}`, img: slideImg(p.media[0]) }]
-      : []),
-    ...(p.tools || [])
-      .filter((t) => t.media && t.media.length)
-      .map((t) => ({ project: p, label: p.title, title: t.name, href: `#work/${p.id}/${t.id}`, img: t.media[0] })),
-  ]);
+  /* ── Home: expanding project bars ────────────────────────────────────── */
+  // Videos are represented by their poster image.
+  const asImage = (m) => (m && m.type === "youtube" ? m.poster && { src: m.poster, alt: m.alt } : m);
+  // A project's cover: its `cover`, else its first image, else its first tool image.
+  function coverFor(p) {
+    if (p.cover) return p.cover;
+    const own = asImage((p.media || [])[0]);
+    if (own) return own;
+    const tool = (p.tools || []).find((t) => t.media && t.media.length);
+    return tool ? asImage(tool.media[0]) : null;
+  }
+  const firstSentence = (s = "") => (s.match(/^.*?[.!?](?=\s|$)/) || [s])[0];
 
-  const carousel = {
-    index: 0,
-    timer: null,
-    track: $("#carousel-track"),
-    dots: $("#carousel-dots"),
-    counter: $("#carousel-counter"),
-    root: $("#carousel"),
+  const bars = {
+    root: $("#project-bars"),
+    items: [],
+    active: -1,
 
     init() {
-      if (!slides.length) {
+      const projects = data.projects.map((p) => ({ p, c: coverFor(p) })).filter((x) => x.c);
+      if (!projects.length) {
         this.root.hidden = true;
         return;
       }
-      this.track.innerHTML = slides
+      this.root.innerHTML = projects
         .map(
-          (s, i) => `
-          <a class="slide" href="${s.href}" role="group" aria-roledescription="slide"
-             aria-label="${i + 1} of ${slides.length}: ${esc(s.title)}" draggable="false" ${i ? 'tabindex="-1"' : ""}>
-            <img src="${esc(s.img.src)}" alt="${esc(s.img.alt || s.title)}" ${i ? 'loading="lazy"' : ""} draggable="false" />
-            <span class="slide-caption">
-              <span class="slide-caption-text">
-                <span class="slide-caption-project">${esc(s.label)}</span>
-                <span class="slide-caption-title">${esc(s.title)}</span>
+          ({ p, c }, i) => `
+          <a class="bar${c.fit === "contain" ? " is-contain" : ""}" href="#work/${p.id}">
+            <img class="bar-media" alt="${esc(c.alt || p.title)}" draggable="false"
+                 data-src="${esc(c.src)}" style="object-position:${esc(c.position || "center")}" />
+            <span class="bar-head">
+              <span class="bar-num">${pad(i + 1)}</span>
+              <span class="bar-text">
+                <span class="bar-cat">${esc(p.category)}</span>
+                <span class="bar-title">${esc(p.title)}</span>
               </span>
-              <span class="slide-caption-arrow">${arrowIcon}</span>
+              <span class="bar-desc">${esc(p.summary || firstSentence(p.description))}</span>
+              <span class="bar-arrow">${arrowIcon}</span>
             </span>
           </a>`
         )
         .join("");
-      this.dots.innerHTML = slides
-        .map((s) => `<button class="carousel-dot" aria-label="Go to ${esc(s.title)}"></button>`)
-        .join("");
-      [...this.dots.children].forEach((d, i) => d.addEventListener("click", () => this.go(i, true)));
-      $("#carousel-prev").addEventListener("click", () => this.go(this.index - 1, true));
-      $("#carousel-next").addEventListener("click", () => this.go(this.index + 1, true));
 
-      this.root.addEventListener("mouseenter", () => this.stop());
-      this.root.addEventListener("mouseleave", () => this.start());
-      this.root.addEventListener("focusin", () => this.stop());
-      this.root.addEventListener("focusout", () => this.start());
-      this.root.addEventListener("keydown", (e) => {
-        if (e.key === "ArrowLeft") this.go(this.index - 1, true);
-        if (e.key === "ArrowRight") this.go(this.index + 1, true);
-      });
-      document.addEventListener("visibilitychange", () => (document.hidden ? this.stop() : this.start()));
-      this.enableSwipe();
-      this.go(0);
-    },
-
-    go(i, user = false) {
-      const n = slides.length;
-      this.index = ((i % n) + n) % n;
-      this.track.style.transform = `translateX(-${this.index * 100}%)`;
-      [...this.track.children].forEach((el, j) => {
-        el.tabIndex = j === this.index ? 0 : -1;
-        el.setAttribute("aria-hidden", j === this.index ? "false" : "true");
-      });
-      [...this.dots.children].forEach((d, j) => d.setAttribute("aria-current", j === this.index ? "true" : "false"));
-      this.counter.innerHTML = `${pad(this.index + 1)} <span>/ ${pad(n)}</span>`;
-      if (user) this.start();
-    },
-
-    start() {
-      this.stop();
-      if (reduceMotion || slides.length < 2 || $("#view-home").hidden) return;
-      if (this.root.matches(":hover") || this.root.contains(document.activeElement)) return;
-      this.timer = setInterval(() => this.go(this.index + 1), 5000);
-    },
-
-    stop() {
-      clearInterval(this.timer);
-      this.timer = null;
-    },
-
-    enableSwipe() {
-      let x0 = null;
-      let moved = false;
-      const vp = this.track.parentElement;
-      vp.addEventListener("pointerdown", (e) => {
-        x0 = e.clientX;
-        moved = false;
-      });
-      vp.addEventListener("pointerup", (e) => {
-        if (x0 === null) return;
-        const dx = e.clientX - x0;
-        x0 = null;
-        if (Math.abs(dx) > 40) {
-          moved = true;
-          this.go(this.index + (dx < 0 ? 1 : -1), true);
-        }
-      });
-      vp.addEventListener("pointercancel", () => (x0 = null));
-      // Swallow the click that follows a swipe so it doesn't follow the link.
-      vp.addEventListener(
-        "click",
-        (e) => {
-          if (moved) {
+      this.items = [...this.root.querySelectorAll(".bar")];
+      this.items.forEach((bar, i) => {
+        bar.addEventListener("mouseenter", () => this.activate(i));
+        bar.addEventListener("focus", () => this.activate(i));
+        // Touch: the first tap on a collapsed bar opens it; a second tap follows the link.
+        bar.addEventListener("click", (e) => {
+          if (i !== this.active) {
             e.preventDefault();
-            moved = false;
+            this.activate(i);
           }
-        },
-        true
-      );
+        });
+      });
+      this.activate(0);
+    },
+
+    activate(i) {
+      if (i === this.active) return;
+      this.active = i;
+      this.items.forEach((bar, j) => {
+        const on = j === i;
+        bar.classList.toggle("is-active", on);
+        bar.setAttribute("aria-current", on ? "true" : "false");
+        const img = $(".bar-media", bar);
+        // Load the image the first time its bar opens, and restart GIFs from their first frame.
+        if (on) img.src = img.dataset.src;
+      });
     },
   };
 
@@ -307,7 +260,7 @@
       const el = document.getElementById(`tool-${toolId}`);
       if (el) {
         el.classList.add("is-in");
-        // Arriving from another view (e.g. a carousel slide) → jump instantly; otherwise glide.
+        // Arriving from another view (e.g. a link on the home page) → jump instantly; otherwise glide.
         const behavior = reduceMotion || !fromNav ? "instant" : "smooth";
         requestAnimationFrame(() => el.scrollIntoView({ behavior, block: "start" }));
       }
@@ -370,15 +323,10 @@
       if (!toolId) window.scrollTo(0, 0);
     }
 
-    if (target === "work") {
-      carousel.stop();
-      selectProject(projectId, toolId, !switching);
-    } else {
-      carousel.start();
-    }
+    if (target === "work") selectProject(projectId, toolId, !switching);
   }
 
-  carousel.init();
+  bars.init();
   window.addEventListener("hashchange", route);
   route();
 })();
