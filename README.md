@@ -92,7 +92,11 @@ https://itch.io/jam/snakejam/rate/3863691
 
 Developed a tool that, given a folder with various properly named texture maps, creates a material in Maya. Created for an ALA student's project.
 
-<!-- Images -->
+https://github.com/vicluong/maya-auto-material-builder
+
+<p align="center">
+  <img src="docs/assets/media/maya_material_maker.gif" width="60%" alt="Auto Material Builder building a material from a texture folder in Maya">
+</p>
 
 ---
 

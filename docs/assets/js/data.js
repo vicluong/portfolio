@@ -333,7 +333,7 @@ window.PORTFOLIO = {
       id: "maya-material-maker",
       title: "Maya Material Maker",
       category: "Tool",
-      cover: { src: "assets/media/maya_material_maker_overview.svg", alt: "Maya Material Maker diagram", fit: "contain" },
+      cover: { src: "assets/media/maya_material_maker.gif", alt: "Auto Material Builder building a material from a texture folder in Maya" },
       summary:
         "A Maya tool that turns a folder of properly named texture maps into a finished material, built for an ALA student's project.",
       role: "Tool developer",
@@ -342,12 +342,13 @@ window.PORTFOLIO = {
       description:
         "Point it at a folder of properly named texture maps and it builds the material in Maya. Each map is matched to the right input by its name, so artists can skip wiring up shading networks by hand and go straight to look development.",
       media: [
+        { src: "assets/media/maya_material_maker.gif", alt: "Auto Material Builder building a material from a texture folder in Maya" },
         {
           src: "assets/media/maya_material_maker_overview.svg",
           alt: "Diagram: texture maps named BaseColor, Roughness, Metalness, Normal and Height are matched by name and connected to a Maya material",
         },
       ],
-      links: [],
+      links: [{ label: "View on GitHub", url: "https://github.com/vicluong/maya-auto-material-builder" }],
       tools: [],
     },
     {
