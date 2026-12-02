@@ -16,7 +16,7 @@
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const chips = (items = []) => `<ul class="chips">${items.map((t) => `<li class="chip">${esc(t)}</li>`).join("")}</ul>`;
 
-  /* ── Static bits: nav, intro, footer ─────────────────────────────────── */
+  /* ── Static bits: nav, intro ─────────────────────────────────────────── */
   const ghHandle = data.github.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
   $("#nav-github").href = data.github;
   $("#nav-linkedin").href = data.linkedin;
@@ -40,10 +40,6 @@
     const img = $("#resume-img");
     if (data.resume && !img.getAttribute("src")) img.src = data.resume;
   };
-  $("#site-footer").innerHTML =
-    `<span>© ${new Date().getFullYear()} ${esc(data.name)}</span>` +
-    `<span><a href="${esc(data.github)}" target="_blank" rel="noopener">GitHub</a> · ` +
-    `<a href="${esc(data.linkedin)}" target="_blank" rel="noopener">LinkedIn</a></span>`;
 
   /* ── Home: expanding project bars ────────────────────────────────────── */
   // Videos are represented by their poster image.
@@ -229,7 +225,7 @@
                 const hasMedia = t.media && t.media.length;
                 const code = t.code || p.codeFallback;
                 return `
-                <section class="tool reveal${hasMedia ? "" : " tool--text"}" id="tool-${t.id}" aria-labelledby="tool-${t.id}-title">
+                <section class="tool${hasMedia ? "" : " tool--text"}" id="tool-${t.id}" aria-labelledby="tool-${t.id}-title">
                   ${hasMedia ? `<div class="tool-media" data-media="${t.id}">${renderMedia(t)}</div>` : ""}
                   <div class="tool-head">
                     ${p.numbered !== false ? `<span class="tool-num">${pad(i + 1)} / ${pad(tools.length)}</span>` : ""}
@@ -271,8 +267,6 @@
       const frame = $(".media-frame", wrap);
       if (frame) frame.addEventListener("click", () => openLightbox(mainImg.src, mainImg.alt));
     });
-
-    observeReveals();
   }
 
   function selectProject(id, toolId, fromNav) {
@@ -288,7 +282,6 @@
     if (toolId) {
       const el = document.getElementById(`tool-${toolId}`);
       if (el) {
-        el.classList.add("is-in");
         // Arriving from another view (e.g. a link on the home page) → jump instantly; otherwise glide.
         const behavior = reduceMotion || !fromNav ? "instant" : "smooth";
         requestAnimationFrame(() => el.scrollIntoView({ behavior, block: "start" }));
@@ -297,29 +290,6 @@
       // User picked a project after scrolling down — bring the tabs back into view.
       tabsEl.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
     }
-  }
-
-  /* ── Reveal on scroll ────────────────────────────────────────────────── */
-  let io = null;
-  function observeReveals() {
-    const els = detailEl.querySelectorAll(".reveal:not(.is-in)");
-    if (reduceMotion || !("IntersectionObserver" in window)) {
-      els.forEach((el) => el.classList.add("is-in"));
-      return;
-    }
-    if (!io) {
-      io = new IntersectionObserver(
-        (entries) =>
-          entries.forEach((e) => {
-            if (e.isIntersecting) {
-              e.target.classList.add("is-in");
-              io.unobserve(e.target);
-            }
-          }),
-        { rootMargin: "0px 0px -10% 0px", threshold: 0.08 }
-      );
-    }
-    els.forEach((el) => io.observe(el));
   }
 
   /* ── Lightbox ────────────────────────────────────────────────────────── */

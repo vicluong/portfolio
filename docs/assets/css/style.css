@@ -565,24 +565,6 @@ button { font: inherit; color: inherit; }
 .media-thumb:hover { opacity: .85; }
 .media-thumb[aria-pressed="true"] { opacity: 1; border-color: var(--fg); }
 
-/* Reveal on scroll */
-.reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
-.reveal.is-in { opacity: 1; transform: none; }
-
-/* ── Footer ─────────────────────────────────────────────────────────────── */
-.site-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 28px var(--gutter);
-  border-top: 1px solid var(--line);
-  font-size: 14px;
-  color: var(--muted);
-}
-.site-footer a { text-decoration: none; font-weight: 600; color: var(--fg); }
-.site-footer a:hover { text-decoration: underline; }
-
 /* ── Lightbox ───────────────────────────────────────────────────────────── */
 .lightbox {
   width: 100vw;
@@ -643,5 +625,4 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
-  .reveal { opacity: 1; transform: none; }
 }

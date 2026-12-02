@@ -39,7 +39,7 @@ window.PORTFOLIO = {
       category: "Studio Pipeline",
       cover: { src: "assets/media/karmaboy_render.gif", alt: "Karmaboy render sheet with high and low key lighting and AOVs" },
       summary:
-        "Tools I built and maintained for the UTS Animal Logic Academy pipeline, from Karma render submission to RV review and Nuke comp tools.",
+        "Tools and workflows I built, maintained and optimised for the UTS Animal Logic Academy pipeline, creating cross-DCC tools, Karma render templates and automated quality control templates.",
       builtWith: ["Maya", "Houdini", "Nuke", "Katana", "RV", "USD", "ShotGrid", "Tractor"],
       description:
         "Maintained, expanded upon and optimised the pipeline at UTS Animal Logic Academy. Below are the tools I built or co-built, from render submission and texture transfer to review and validation.",
@@ -198,9 +198,9 @@ window.PORTFOLIO = {
       category: "Project Pipeline",
       cover: { src: "assets/media/pixie_dust_overview.svg", alt: "Pixie Dust pipeline diagram", fit: "contain" },
       summary:
-        "A cross-DCC pipeline for the ALA Friday Short Film that automates folder creation, task assignment, versioning and publishing.",
+        "A cross-DCC pipeline for a student project that automates folder creation, task assignment, versioning and publishing.",
       role: "Pipeline developer",
-      team: "Friday Short Film, UTS Animal Logic Academy 2026",
+      team: "Would You Love Me If I Was a Sheep?, UTS Animal Logic Academy 2026",
       builtWith: ["Qt", "Maya", "Houdini", "Katana", "Nuke"],
       description:
         "The production pipeline for the Friday Short Film at UTS Animal Logic Academy. Pixie Dust is one toolset that runs inside each DCC and handles folder creation, task assignment, versioning and publishing. Artists spend their time on shots instead of file management, and production always knows who is working on what.",
@@ -211,12 +211,11 @@ window.PORTFOLIO = {
         },
       ],
       links: [{ label: "View on GitHub", url: PIXIE_CODE }],
-      sectionsLabel: "Tools",
+      sectionsLabel: "Functions",
       tools: [
         {
           id: "creation",
           name: "Creation",
-          builtWith: ["Qt"],
           description:
             "Creates assets, sequences, shots and shot tasks from one panel. Each one gets the project's standard folder structure automatically, with the right department steps for its asset type, so every file has a predictable home from day one.",
           code: `${PIXIE_CODE}/blob/main/core/pixie_dust_ui/creation_ui.py`,
@@ -225,7 +224,6 @@ window.PORTFOLIO = {
         {
           id: "assignment",
           name: "Assignment",
-          builtWith: ["Qt"],
           description:
             "Lets production assign assets and shot tasks to artists and toggle their progress. Assignments are stored as shared JSON, giving the whole crew a single source of truth for who owns what.",
           code: `${PIXIE_CODE}/blob/main/core/pixie_dust_ui/assignment_ui.py`,
@@ -234,7 +232,6 @@ window.PORTFOLIO = {
         {
           id: "production",
           name: "Production",
-          builtWith: ["Maya", "Houdini", "Nuke"],
           description:
             "The artist's home base, with My Tasks, Assets and Shots / Sequences views. Artists pick a task, browse every WIP and published version side by side, and open an existing file or start a correctly named new one.",
           code: `${PIXIE_CODE}/blob/main/core/pixie_dust_ui/production_ui.py`,
@@ -243,7 +240,6 @@ window.PORTFOLIO = {
         {
           id: "save",
           name: "Save",
-          builtWith: ["Maya", "Houdini"],
           description:
             "Versioned saving with a live file name preview. Before writing anything, it checks that the scene belongs to a valid asset or shot and actually has unsaved changes, then saves to the next available version (or one the artist picks).",
           code: `${PIXIE_CODE}/blob/main/core/pixie_dust_ui/save_ui.py`,
@@ -252,7 +248,6 @@ window.PORTFOLIO = {
         {
           id: "publish",
           name: "Publish",
-          builtWith: ["Maya", "USD"],
           description:
             "Publishes work for review and hand-off to the next department. Maya binary and USD exports are always written, and FBX or OBJ can be added per publish.",
           code: `${PIXIE_CODE}/blob/main/core/pixie_dust_ui/publish_ui.py`,
@@ -261,7 +256,6 @@ window.PORTFOLIO = {
         {
           id: "import-reference",
           name: "Import / Reference",
-          builtWith: ["Maya"],
           description:
             "Browses the latest publishes of any asset and brings them into the current scene, either imported or referenced, so departments always build on approved work.",
           code: `${PIXIE_CODE}/blob/main/core/pixie_dust_ui/import_ui.py`,
@@ -276,7 +270,7 @@ window.PORTFOLIO = {
       category: "Game",
       cover: { src: "assets/media/snake_break.mp4", poster: "assets/media/snake_break_station.jpg", alt: "Snake Break gameplay" },
       summary:
-        "A physics-driven Unreal game made for SnakeJam, shortlisted and shown at the SXSW Sydney Games Festival. I was a programmer and level designer.",
+        "A physics-driven Unreal game made for SnakeJam, shortlisted and shown at the SXSW Sydney Games Festival, where I served as a programmer and level designer.",
       role: "Programmer & level designer",
       team: "Kinetic Magic",
       builtWith: ["Unreal Engine"],
