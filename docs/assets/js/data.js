@@ -25,7 +25,7 @@ window.PORTFOLIO = {
   name: "Victor Luong",
   role: "Pipeline Technical Director", // TODO: set the exact role you're applying for
   blurb:
-    "Pipeline and tools developer. Most recently maintaining, expanding and optimising the pipeline at UTS Animal Logic Academy across Maya, Houdini, Nuke, Katana, RV and USD.",
+    "Pipeline and tools developer. I maintain, expand and optimise pipelines, and build tools across Maya, Houdini, Nuke, RV, USD, Unreal and more.",
   github: REPO,
   linkedin: "https://www.linkedin.com/in/victor-luong-82479b2b7",
   resume: "assets/media/victor_luong_cv.png", // shown on the Resume page
