@@ -80,7 +80,9 @@ Served as game programmer and level designer for a game created for the SXSW 202
 
 https://itch.io/jam/snakejam/rate/3863691
 
-<!-- Images / GIF -->
+<p align="center">
+  <img src="docs/assets/media/snake_break.gif" width="60%" alt="Snake Break gameplay">
+</p>
 
 ---
 
