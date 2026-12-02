@@ -48,6 +48,7 @@ window.PORTFOLIO = {
           description:
             "Developed a pipeline between Mari and Houdini that streamlines the transfer of textures, automating the process of import and material setup while seamlessly integrating with the current ALA pipeline infrastructure.",
           code: `${ALA_CODE}/mari_to_houdini_pipeline`,
+          mediaLayout: "row", // show both images side by side instead of thumbnails
           media: [
             { src: "assets/media/mari_to_houdini_pipeline_preview1.png", alt: "Mari channel export" },
             { src: "assets/media/mari_to_houdini_pipeline_preview2.png", alt: "Houdini texture importer" },
@@ -72,6 +73,42 @@ window.PORTFOLIO = {
           media: [],
         },
         {
+          id: "comp-jumper",
+          name: "Comp Jumper",
+          builtWith: ["Nuke", "ShotGrid"],
+          description:
+            "Developed a Nuke panel that lets compositors reuse a finished comp on any other shot. It saves the current script as the target shot's next WIP version, repoints every Read node to that shot's latest lighting passes and plates, swaps USD and Alembic cameras to the target shot's latest camera, and sets the frame range from ShotGrid. It ends with a summary of anything that couldn't be repointed.",
+          code: `${ALA_CODE}/comp_jumper`,
+          media: [{ src: "assets/media/comp_jumper.gif", alt: "Comp Jumper copying a comp to another shot" }],
+        },
+        {
+          id: "rv-shot-importer",
+          name: "RV Shot/Sequence Importer",
+          builtWith: ["RV", "ShotGrid"],
+          description:
+            "Developed a ShotGrid-connected importer for RV that loads the latest review renders for a whole sequence or a hand-picked set of shots, for a chosen step and task, all at once. It loads only after RV's ShotGrid Toolkit bootstrap has finished, so it always runs against the correct pipeline core.",
+          code: `${ALA_CODE}/rv_plugins`,
+          media: [{ src: "assets/media/rv_shot_importer.gif", alt: "Importing a sequence's latest renders from ShotGrid into RV" }],
+        },
+        {
+          id: "rv-update-latest",
+          name: "RV Update to Latest Version",
+          builtWith: ["RV"],
+          description:
+            "Developed a tool that repoints the current source, or every loaded source, to its latest version on disk. It works with both movies and image sequences (e.g. shot.v003.mov, shot_v003.####.exr) and only switches once the new version's files actually exist.",
+          code: `${ALA_CODE}/rv_plugins`,
+          media: [{ src: "assets/media/rv_update_shot.gif", alt: "Updating loaded shots to their latest version in RV" }],
+        },
+        {
+          id: "rv-increment-version",
+          name: "RV Increment Version",
+          builtWith: ["RV"],
+          description:
+            "Developed a tool that steps the current source, or all sources, up or down a version (Ctrl+PgUp / Ctrl+PgDown), skipping versions with missing files, so artists can compare iterations without reloading anything.",
+          code: `${ALA_CODE}/rv_plugins`,
+          media: [{ src: "assets/media/rv_increment_version_up.gif", alt: "Stepping a shot up a version in RV" }],
+        },
+        {
           id: "focal-point-tracking",
           name: "Focal Point Tracking",
           builtWith: ["Maya"],
@@ -86,28 +123,6 @@ window.PORTFOLIO = {
           builtWith: ["Nuke"],
           description: "Extended the existing comp builder tool to support the manipulation of light groups.",
           media: [],
-        },
-        {
-          id: "comp-jumper",
-          name: "Comp Jumper",
-          builtWith: ["Nuke", "ShotGrid"],
-          description:
-            "Developed a Nuke tool that copies the current comp to any other shot as its next WIP version, automatically repointing Read nodes to that shot's latest lighting passes and plates, swapping in the correct cameras and setting the frame range.",
-          code: `${ALA_CODE}/comp_jumper`,
-          media: [{ src: "assets/media/comp_jumper.gif", alt: "Comp Jumper copying a comp to another shot" }],
-        },
-        {
-          id: "rv-tools",
-          name: "RV Tools",
-          builtWith: ["RV", "ShotGrid"],
-          description:
-            "Developed a set of RV tools under an ALA Tools menu: update any or all loaded shots to their latest version, step versions up or down, and import sequences and shots directly from ShotGrid.",
-          code: `${ALA_CODE}/rv_plugins`,
-          media: [
-            { src: "assets/media/rv_update_shot.gif", alt: "Updating shots to latest version in RV", caption: "Update to latest version" },
-            { src: "assets/media/rv_increment_version_up.gif", alt: "Incrementing a shot version in RV", caption: "Increment version" },
-            { src: "assets/media/rv_shot_importer.gif", alt: "Importing shots from ShotGrid into RV", caption: "Shot importer" },
-          ],
         },
         {
           id: "anim-usd-rollout",

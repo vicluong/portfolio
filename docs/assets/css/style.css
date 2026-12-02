@@ -450,6 +450,26 @@ button { font: inherit; color: inherit; }
 }
 .media-frame .zoom-hint svg { width: 16px; height: 16px; }
 .media-frame:hover .zoom-hint, .media-frame:focus-visible .zoom-hint { opacity: 1; transform: none; }
+.media-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: var(--soft);
+  border-radius: var(--r-lg);
+}
+.media-row-item {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.media-row-item img { width: 100%; height: auto; transition: transform .6s var(--ease); }
+.media-row-item:hover img { transform: scale(1.03); }
 .media-caption { font-size: 14px; font-weight: 600; color: var(--muted); text-align: center; min-height: 1.4em; }
 
 .media-thumbs { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }

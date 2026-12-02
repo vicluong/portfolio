@@ -173,6 +173,17 @@
     const media = item.media || [];
     const name = item.name || item.title;
     if (!media.length) return "";
+    if (item.mediaLayout === "row") {
+      // All images side by side at equal height (widths set from each image's aspect ratio once loaded).
+      return `<div class="media-row">${media
+        .map(
+          (m) => `
+          <button class="media-row-item" aria-label="Enlarge ${esc(m.alt || name)}">
+            <img src="${esc(m.src)}" alt="${esc(m.alt || name)}" loading="lazy" />
+          </button>`
+        )
+        .join("")}</div>`;
+    }
     const first = media[0];
     const thumbs =
       media.length > 1
@@ -256,6 +267,13 @@
           wrap.querySelectorAll(".media-thumb").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
         })
       );
+      wrap.querySelectorAll(".media-row-item").forEach((btn) => {
+        const img = $("img", btn);
+        const fit = () => img.naturalWidth && (btn.style.flexGrow = img.naturalWidth / img.naturalHeight);
+        if (img.complete) fit();
+        else img.addEventListener("load", fit);
+        btn.addEventListener("click", () => openLightbox(img.src, img.alt));
+      });
       const frame = $(".media-frame", wrap);
       if (frame) frame.addEventListener("click", () => openLightbox(mainImg.src, mainImg.alt));
     });

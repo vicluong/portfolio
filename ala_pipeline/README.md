@@ -5,9 +5,12 @@
 - [Mari to Houdini Pipeline](#mari-to-houdini-pipeline)
 - [NetCopy](#netcopy)
 - [Karmaboy](#karmaboy)
+- [Comp Jumper](#comp-jumper)
+- [RV Shot/Sequence Importer](#rv-shotsequence-importer)
+- [RV Update to Latest Version](#rv-update-to-latest-version)
+- [RV Increment Version](#rv-increment-version)
 - [Focal Point Tracking](#focal-point-tracking)
 - [Comp Builder - Light Groups Extension](#comp-builder---light-groups-extension)
-- [RV Shot Updater](#rv-shot-updater)
 - [Animation USD Rollout](#animation-usd-rollout)
 - [Modelling Template For QC](#modelling-template-for-qc)
 - [External Node Validation](#external-node-validation)
@@ -63,6 +66,54 @@ Developed an automated procedure upon publish of a USD layout / animation that f
 
 ---
 
+## Comp Jumper
+
+**Built with:** Nuke, ShotGrid
+
+Developed a Nuke panel that lets compositors reuse a finished comp on any other shot. It saves the current script as the target shot's next WIP version, repoints every Read node to that shot's latest lighting passes and plates, swaps USD and Alembic cameras to the target shot's latest camera, and sets the frame range from ShotGrid. It ends with a summary of anything that couldn't be repointed.
+
+<p align="center">
+  <img src="../docs/assets/media/comp_jumper.gif" width="60%" alt="Comp Jumper">
+</p>
+
+---
+
+## RV Shot/Sequence Importer
+
+**Built with:** RV, ShotGrid
+
+Developed a ShotGrid-connected importer for RV that loads the latest review renders for a whole sequence or a hand-picked set of shots, for a chosen step and task, all at once. It loads only after RV's ShotGrid Toolkit bootstrap has finished, so it always runs against the correct pipeline core.
+
+<p align="center">
+  <img src="../docs/assets/media/rv_shot_importer.gif" width="60%" alt="RV Shot/Sequence Importer">
+</p>
+
+---
+
+## RV Update to Latest Version
+
+**Built with:** RV
+
+Developed a tool that repoints the current source, or every loaded source, to its latest version on disk. It works with both movies and image sequences (e.g. `shot.v003.mov`, `shot_v003.####.exr`) and only switches once the new version's files actually exist.
+
+<p align="center">
+  <img src="../docs/assets/media/rv_update_shot.gif" width="60%" alt="RV Update to Latest Version">
+</p>
+
+---
+
+## RV Increment Version
+
+**Built with:** RV
+
+Developed a tool that steps the current source, or all sources, up or down a version (`Ctrl+PgUp` / `Ctrl+PgDown`), skipping versions with missing files, so artists can compare iterations without reloading anything.
+
+<p align="center">
+  <img src="../docs/assets/media/rv_increment_version_up.gif" width="60%" alt="RV Increment Version">
+</p>
+
+---
+
 ## Focal Point Tracking
 
 **Built with:** Maya
@@ -86,19 +137,6 @@ Extended the existing comp builder tool to support the manipulation of light gro
 <!-- Images -->
 
 ---
-
-## RV Shot Updater
-
-**Built with:** RV
-
-Developed a tool that allows artists to immediately update any shots they have to the latest version in RV.
-
-Planned features include quick versioning up and down and quick import of sequences and shots.
-
-<!-- Images -->
-
----
-
 ## Animation USD Rollout
 
 **Built with:** Maya, ShotGrid, USD
