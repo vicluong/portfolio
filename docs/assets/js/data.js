@@ -55,8 +55,8 @@ window.PORTFOLIO = {
             "Developed a pipeline between Houdini and Nuke that provides users with various render settings before automatically rendering denoised frames that then connect to Nuke review tools.",
           code: `${ALA_CODE}/karma_lighting_submission`,
           media: [
-            { src: "assets/media/karma_lighting_submission.png", alt: "Karma Lighting Submission interface" },
             { src: "assets/media/direct_submission.gif", alt: "Lighting Farm Submitter node in Houdini Solaris" },
+            { src: "assets/media/karma_lighting_submission.png", alt: "Karma Lighting Submission interface" },
           ],
         },
         {
