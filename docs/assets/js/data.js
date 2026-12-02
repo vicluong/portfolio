@@ -28,6 +28,8 @@ window.PORTFOLIO = {
     "Pipeline and tools developer. Most recently maintaining, expanding and optimising the pipeline at UTS Animal Logic Academy across Maya, Houdini, Nuke, Katana, RV and USD.",
   github: REPO,
   linkedin: "https://www.linkedin.com/in/victor-luong-82479b2b7",
+  resume: "assets/media/victor_luong_cv.png", // shown on the Resume page
+  resumePdf: "assets/media/victor_luong_cv.pdf", // what the Download button saves
 
   projects: [
     {
@@ -38,7 +40,7 @@ window.PORTFOLIO = {
       cover: { src: "assets/media/karmaboy_render.gif", alt: "Karmaboy render sheet with high and low key lighting and AOVs" },
       summary:
         "Tools I built and maintained for the UTS Animal Logic Academy pipeline, from Karma render submission to RV review and Nuke comp tools.",
-      builtWith: ["Python", "Maya", "Houdini", "Nuke", "Katana", "RV", "USD", "ShotGrid", "Tractor"],
+      builtWith: ["Maya", "Houdini", "Nuke", "Katana", "RV", "USD", "ShotGrid", "Tractor"],
       description:
         "Maintained, expanded upon and optimised the pipeline at UTS Animal Logic Academy. Below are the tools I built or co-built, from render submission and texture transfer to review and validation.",
       links: [{ label: "Browse the code", url: ALA_CODE }],
@@ -199,7 +201,7 @@ window.PORTFOLIO = {
         "A cross-DCC pipeline for the ALA Friday Short Film that automates folder creation, task assignment, versioning and publishing.",
       role: "Pipeline developer",
       team: "Friday Short Film, UTS Animal Logic Academy 2026",
-      builtWith: ["Python", "Qt", "Maya", "Houdini", "Katana", "Nuke"],
+      builtWith: ["Qt", "Maya", "Houdini", "Katana", "Nuke"],
       description:
         "The production pipeline for the Friday Short Film at UTS Animal Logic Academy. Pixie Dust is one toolset that runs inside each DCC and handles folder creation, task assignment, versioning and publishing. Artists spend their time on shots instead of file management, and production always knows who is working on what.",
       media: [
@@ -214,7 +216,7 @@ window.PORTFOLIO = {
         {
           id: "creation",
           name: "Creation",
-          builtWith: ["Python", "Qt"],
+          builtWith: ["Qt"],
           description:
             "Creates assets, sequences, shots and shot tasks from one panel. Each one gets the project's standard folder structure automatically, with the right department steps for its asset type, so every file has a predictable home from day one.",
           code: `${PIXIE_CODE}/blob/main/core/pixie_dust_ui/creation_ui.py`,
@@ -223,7 +225,7 @@ window.PORTFOLIO = {
         {
           id: "assignment",
           name: "Assignment",
-          builtWith: ["Python", "Qt"],
+          builtWith: ["Qt"],
           description:
             "Lets production assign assets and shot tasks to artists and toggle their progress. Assignments are stored as shared JSON, giving the whole crew a single source of truth for who owns what.",
           code: `${PIXIE_CODE}/blob/main/core/pixie_dust_ui/assignment_ui.py`,
@@ -336,7 +338,7 @@ window.PORTFOLIO = {
         "A Maya tool that turns a folder of properly named texture maps into a finished material, built for an ALA student's project.",
       role: "Tool developer",
       team: "Built for an ALA student's project",
-      builtWith: ["Python", "Maya"],
+      builtWith: ["Maya"],
       description:
         "Point it at a folder of properly named texture maps and it builds the material in Maya. Each map is matched to the right input by its name, so artists can skip wiring up shading networks by hand and go straight to look development.",
       media: [
@@ -357,7 +359,7 @@ window.PORTFOLIO = {
         "A small suite of everyday Maya helpers for modelling and set dressing: filling holes, duplicating around a point, building windows and clotheslines.",
       role: "Developer",
       team: "Personal project",
-      builtWith: ["Python", "Maya", "PySide"],
+      builtWith: ["Maya", "PySide"],
       description:
         "A simple suite of modelling and set-dressing tools for Maya 2023 to 2026. Each one can be added to a shelf with a couple of lines of Python, and most come with their own PySide interface.",
       links: [{ label: "View on GitHub", url: MAYA_TOOLS_CODE }],
@@ -402,7 +404,6 @@ window.PORTFOLIO = {
         {
           id: "reload-modules",
           name: "Reload Modules",
-          builtWith: ["Python"],
           description:
             "Reloads every Python module in a folder, by default the one the script lives in, so tool changes can be tested in Maya without restarting it.",
           code: `${MAYA_TOOLS_CODE}/blob/main/reload_modules.py`,

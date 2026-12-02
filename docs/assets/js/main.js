@@ -28,6 +28,18 @@
   introGh.prepend($("#nav-github svg").cloneNode(true));
   $("#intro-github-label").textContent = ghHandle;
   document.title = `${data.name} — Portfolio`;
+
+  /* ── Resume page ─────────────────────────────────────────────────────── */
+  if (data.resume) {
+    $("#resume-download").href = data.resumePdf || data.resume;
+  } else {
+    $('.nav-link[data-route="resume"]').hidden = true;
+  }
+  // The image only loads the first time the page is opened.
+  const loadResume = () => {
+    const img = $("#resume-img");
+    if (data.resume && !img.getAttribute("src")) img.src = data.resume;
+  };
   $("#site-footer").innerHTML =
     `<span>© ${new Date().getFullYear()} ${esc(data.name)}</span>` +
     `<span><a href="${esc(data.github)}" target="_blank" rel="noopener">GitHub</a> · ` +
@@ -325,12 +337,12 @@
   });
 
   /* ── Router ──────────────────────────────────────────────────────────── */
-  const views = { home: $("#view-home"), work: $("#view-work") };
+  const views = { home: $("#view-home"), work: $("#view-work"), resume: $("#view-resume") };
   let currentView = null;
 
   function route() {
     const [view, projectId, toolId] = location.hash.replace(/^#\/?/, "").split("/");
-    const target = view === "work" ? "work" : "home";
+    const target = view in views && (view !== "resume" || data.resume) ? view : "home";
     const switching = target !== currentView;
 
     if (switching) {
@@ -341,6 +353,7 @@
     }
 
     if (target === "work") selectProject(projectId, toolId, !switching);
+    if (target === "resume") loadResume();
   }
 
   bars.init();
