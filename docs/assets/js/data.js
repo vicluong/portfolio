@@ -122,7 +122,7 @@ window.PORTFOLIO = {
           name: "Comp Builder: Light Groups",
           builtWith: ["Nuke"],
           description: "Extended the existing comp builder tool to support the manipulation of light groups.",
-          media: [],
+          media: [{ src: "assets/media/comp_builder_lpe.png", alt: "Comp Builder building per-character light group comps in Nuke" }],
         },
         {
           id: "anim-usd-rollout",

@@ -134,7 +134,9 @@ Developed a tool that allows for the quick manipulation of the depth of field ba
 
 Extended the existing comp builder tool to support the manipulation of light groups.
 
-<!-- Images -->
+<p align="center">
+  <img src="../docs/assets/media/comp_builder_lpe.png" width="80%" alt="Comp Builder - Light Groups Extension">
+</p>
 
 ---
 ## Animation USD Rollout
