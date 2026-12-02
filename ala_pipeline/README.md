@@ -1,8 +1,8 @@
 # ALA Pipeline
 
 ## Table of Contents
-- [Mari to Houdini Pipeline](#mari-to-houdini-pipeline)
 - [Karma Lighting Submission](#karma-lighting-submission)
+- [Mari to Houdini Pipeline](#mari-to-houdini-pipeline)
 - [NetCopy](#netcopy)
 - [Karmaboy](#karmaboy)
 - [Focal Point Tracking](#focal-point-tracking)
@@ -14,18 +14,6 @@
 - [Geometry Sequence Clips Integration](#geometry-sequence-clips-integration)
 - [Draft Deletion](#draft-deletion)
 
-## Mari to Houdini Pipeline
-
-**Built with:** Mari, Houdini
-
-Developed a pipeline between Mari and Houdini that streamlines the transfer of textures, automating the process of import and material setup while seamlessly integrating with the current ALA pipeline infrastructure.
-
-<p align="center">
-  <img src="../media/mari_to_houdini_pipeline_preview1.png" width="60%" alt="Mari to Houdini Pipeline - Preview 1">
-  <img src="../media/mari_to_houdini_pipeline_preview2.png" width="30%" alt="Mari to Houdini Pipeline - Preview 2">
-</p>
-
----
 
 ## Karma Lighting Submission
 
@@ -35,6 +23,19 @@ Developed a pipeline between Houdini and Nuke that provides users with various r
 
 <p align="center">
   <img src="../media/karma_lighting_submission.png" width="60%" alt="Karma Lighting Submission">
+</p>
+
+---
+
+## Mari to Houdini Pipeline
+
+**Built with:** Mari, Houdini
+
+Developed a pipeline between Mari and Houdini that streamlines the transfer of textures, automating the process of import and material setup while seamlessly integrating with the current ALA pipeline infrastructure.
+
+<p align="center">
+  <img src="../media/mari_to_houdini_pipeline_preview1.png" width="60%" alt="Mari to Houdini Pipeline - Preview 1">
+  <img src="../media/mari_to_houdini_pipeline_preview2.png" width="30%" alt="Mari to Houdini Pipeline - Preview 2">
 </p>
 
 ---

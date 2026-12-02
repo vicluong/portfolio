@@ -1,8 +1,8 @@
 # Portfolio
 ## Table of Contents
 - [ALA Pipeline](#ala-pipeline)
-  - [Mari to Houdini Pipeline](#mari-to-houdini-pipeline)
   - [Karma Lighting Submission](#karma-lighting-submission)
+  - [Mari to Houdini Pipeline](#mari-to-houdini-pipeline)
   - [NetCopy](#netcopy)
 - [Collaborative Projects](#collaborative-projects)
   - [Pixie Dust](#pixie-dust)
@@ -18,6 +18,18 @@ https://github.com/vicluong/portfolio/tree/main/ala_pipeline
 
 ### Notable Implementations
 
+#### Karma Lighting Submission
+
+**Built with:** Tractor, Houdini, Nuke
+
+Developed a pipeline between Houdini and Nuke that provides users with various render settings before automatically rendering denoised frames that then connect to Nuke review tools.
+
+<p align="center">
+  <img src="media/karma_lighting_submission.png" width="50%" alt="Karma Lighting Submission">
+</p>
+
+---
+
 #### Mari to Houdini Pipeline
 
 **Built with:** Mari, Houdini
@@ -28,18 +40,6 @@ Developed a pipeline between Mari and Houdini that streamlines the transfer of t
   <img src="media/mari_to_houdini_pipeline_preview1.png" width="55%" alt="Mari to Houdini Pipeline - Preview 1">
   <img src="media/mari_to_houdini_pipeline_preview2.png" width="40%" alt="Mari to Houdini Pipeline - Preview 2">
 </div>
-
----
-
-#### Karma Lighting Submission
-
-**Built with:** Tractor, Houdini, Nuke
-
-Developed a pipeline between Houdini and Nuke that provides users with various render settings before automatically rendering denoised frames that then connect to Nuke review tools.
-
-<p align="center">
-  <img src="media/karma_lighting_submission.png" width="50%" alt="Karma Lighting Submission">
-</p>
 
 ---
 
