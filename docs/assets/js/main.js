@@ -33,9 +33,11 @@
 
   /* ── Carousel ────────────────────────────────────────────────────────── */
   // Each project's hero image (if any) followed by each of its tools that has an image.
+  // Videos appear in the carousel as their poster image.
+  const slideImg = (m) => (m.type === "youtube" ? m.poster && { src: m.poster, alt: m.alt } : m);
   const slides = data.projects.flatMap((p) => [
-    ...(p.media && p.media.length
-      ? [{ project: p, label: p.category, title: p.title, href: `#work/${p.id}`, img: p.media[0] }]
+    ...(p.media && p.media.length && slideImg(p.media[0])
+      ? [{ project: p, label: p.category, title: p.title, href: `#work/${p.id}`, img: slideImg(p.media[0]) }]
       : []),
     ...(p.tools || [])
       .filter((t) => t.media && t.media.length)
@@ -173,6 +175,16 @@
     const media = item.media || [];
     const name = item.name || item.title;
     if (!media.length) return "";
+    if (media[0].type === "youtube") {
+      const v = media[0];
+      return `
+        <div class="media-video">
+          <iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.id)}?rel=0"
+                  title="${esc(v.alt || name)}" loading="lazy" allowfullscreen
+                  allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </div>`;
+    }
     if (item.mediaLayout === "row") {
       // All images side by side at equal height (widths set from each image's aspect ratio once loaded).
       return `<div class="media-row">${media

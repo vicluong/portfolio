@@ -254,7 +254,15 @@ window.PORTFOLIO = {
       builtWith: ["Unreal Engine"],
       description:
         "Become the Snake King of Woodburr. Drag and launch a floppy, physics-driven snake through fully destructible 3D environments, smash everything in your path and send the townsfolk running. Made for SnakeJam at SXSW Sydney 2025, Snake Break was shortlisted and displayed at the SXSW Sydney Games Festival. It's out now for Windows and macOS.",
-      media: [{ src: "assets/media/snake_break_station.jpg", alt: "Snake Break: the snake lined up for a launch on a train platform" }],
+      // Main video from the itch.io page. `poster` is what the home carousel shows for it.
+      media: [
+        {
+          type: "youtube",
+          id: "8ycjeARCT6I",
+          alt: "Snake Break gameplay walkthrough",
+          poster: "assets/media/snake_break_station.jpg",
+        },
+      ],
       links: [
         { label: "Play on itch.io", url: "https://kinetic-magic.itch.io/snake-break" },
         { label: "Jam entry", url: "https://itch.io/jam/snakejam/rate/3863691" },
