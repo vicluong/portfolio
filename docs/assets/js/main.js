@@ -10,6 +10,8 @@
   const pad = (n) => String(n).padStart(2, "0");
   const arrowIcon =
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const starIcon =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.3l6.6-.8z"/></svg>';
   const zoomIcon =
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const chips = (items = []) => `<ul class="chips">${items.map((t) => `<li class="chip">${esc(t)}</li>`).join("")}</ul>`;
@@ -57,12 +59,11 @@
       }
       this.root.innerHTML = projects
         .map(
-          ({ p, c }, i) => `
-          <a class="bar${c.fit === "contain" ? " is-contain" : ""}" href="#work/${p.id}">
+          ({ p, c }) => `
+          <a class="bar${c.fit === "contain" ? " is-contain" : ""}${p.featured ? " is-featured" : ""}" href="#work/${p.id}">
             <img class="bar-media" alt="${esc(c.alt || p.title)}" draggable="false"
                  data-src="${esc(c.src)}" style="object-position:${esc(c.position || "center")}" />
             <span class="bar-head">
-              <span class="bar-num">${pad(i + 1)}</span>
               <span class="bar-text">
                 <span class="bar-cat">${esc(p.category)}</span>
                 <span class="bar-title">${esc(p.title)}</span>
@@ -110,15 +111,12 @@
   const sectionsLabel = (p) => p.sectionsLabel || "Tools";
 
   tabsEl.innerHTML = data.projects
-    .map((p, i) => {
-      const n = (p.tools || []).length;
-      const meta = n ? `${p.category} · ${n} ${sectionsLabel(p).toLowerCase()}` : p.category;
+    .map((p) => {
       return `
         <a class="project-tab" href="#work/${p.id}" role="tab" id="tab-${p.id}" aria-controls="project-detail" aria-selected="false">
-          <span class="project-tab-index">${pad(i + 1)}</span>
           <span class="project-tab-arrow">${arrowIcon}</span>
           <span class="project-tab-title">${esc(p.title)}</span>
-          <span class="project-tab-meta">${esc(meta)}</span>
+          <span class="project-tab-meta">${esc(p.category)}</span>
         </a>`;
     })
     .join("");
@@ -183,12 +181,13 @@
           <p class="eyebrow">${esc(p.category)}</p>
           <h3>${esc(p.title)}</h3>
           <p class="project-intro-desc">${esc(p.description)}</p>
+          ${p.highlight ? `<p class="project-highlight">${starIcon}<span>${esc(p.highlight)}</span></p>` : ""}
         </div>
         <dl class="project-facts">
           ${p.role ? `<div><dt>My role</dt><dd>${esc(p.role)}</dd></div>` : ""}
           ${p.team ? `<div><dt>Team</dt><dd>${esc(p.team)}</dd></div>` : ""}
           <div><dt>Built with</dt><dd>${chips(p.builtWith)}</dd></div>
-          ${tools.length ? `<div><dt>${esc(sectionsLabel(p))}</dt><dd>${tools.length} featured below</dd></div>` : ""}
+          ${tools.length && p.numbered !== false ? `<div><dt>${esc(sectionsLabel(p))}</dt><dd>${tools.length} featured below</dd></div>` : ""}
           ${links ? `<div><dt>Links</dt><dd class="project-links">${links}</dd></div>` : ""}
         </dl>
         ${hasHero ? `<div class="project-hero tool-media" data-media="__project">${renderMedia(p)}</div>` : ""}
@@ -203,7 +202,7 @@
                 <section class="tool reveal${hasMedia ? "" : " tool--text"}" id="tool-${t.id}" aria-labelledby="tool-${t.id}-title">
                   ${hasMedia ? `<div class="tool-media" data-media="${t.id}">${renderMedia(t)}</div>` : ""}
                   <div class="tool-head">
-                    <span class="tool-num">${pad(i + 1)} / ${pad(tools.length)}</span>
+                    ${p.numbered !== false ? `<span class="tool-num">${pad(i + 1)} / ${pad(tools.length)}</span>` : ""}
                     <h4 id="tool-${t.id}-title">${esc(t.name)}</h4>
                   </div>
                   <div class="tool-body">

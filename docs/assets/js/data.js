@@ -11,13 +11,14 @@
  *  fit: "contain" stops diagrams being cropped. Without a cover, the project's first image
  *  (or first tool image) is used; projects with no images at all are left out.
  *  `summary` is the one-or-two-line description shown on a bar while it's open
- *  (falls back to the first sentence of `description`).
+ *  (falls back to the first sentence of `description`). `featured: true` makes a project's bar larger.
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
 const REPO = "https://github.com/vicluong/portfolio";
 const ALA_CODE = `${REPO}/tree/main/ala_pipeline`;
 const PIXIE_CODE = "https://github.com/vicluong/pixie-dust";
+const MAYA_TOOLS_CODE = "https://github.com/vicluong/maya-tools";
 
 window.PORTFOLIO = {
   name: "Victor Luong",
@@ -30,9 +31,10 @@ window.PORTFOLIO = {
   projects: [
     {
       id: "ala-pipeline",
+      featured: true, // shown larger on the home page
       title: "ALA Pipeline",
       category: "Studio Pipeline",
-      cover: { src: "assets/media/comp_jumper.gif", alt: "Comp Jumper copying a comp to another shot in Nuke" },
+      cover: { src: "assets/media/karmaboy_render.gif", alt: "Karmaboy render sheet with high and low key lighting and AOVs" },
       summary:
         "Tools I built and maintained for the UTS Animal Logic Academy pipeline, from Karma render submission to RV review and Nuke comp tools.",
       builtWith: ["Python", "Maya", "Houdini", "Nuke", "Katana", "RV", "USD", "ShotGrid", "Tractor"],
@@ -40,6 +42,7 @@ window.PORTFOLIO = {
         "Maintained, expanded upon and optimised the pipeline at UTS Animal Logic Academy. Below are the tools I built or co-built, from render submission and texture transfer to review and validation.",
       links: [{ label: "Browse the code", url: ALA_CODE }],
       codeFallback: ALA_CODE, // "View code" target for tools without their own `code` link
+      sectionsLabel: "Tools & Workflows",
       tools: [
         {
           id: "karma-lighting-submission",
@@ -187,8 +190,9 @@ window.PORTFOLIO = {
     },
     {
       id: "pixie-dust",
+      featured: true, // shown larger on the home page
       title: "Pixie Dust",
-      category: "Collaborative",
+      category: "Project Pipeline",
       cover: { src: "assets/media/pixie_dust_overview.svg", alt: "Pixie Dust pipeline diagram", fit: "contain" },
       summary:
         "A cross-DCC pipeline for the ALA Friday Short Film that automates folder creation, task assignment, versioning and publishing.",
@@ -264,16 +268,19 @@ window.PORTFOLIO = {
     },
     {
       id: "snake-break",
+      featured: true, // shown larger on the home page
       title: "Snake Break",
-      category: "Collaborative",
+      category: "Game",
       cover: { src: "assets/media/snake_break_station.jpg", alt: "Snake Break: the snake lined up for a launch on a train platform" },
       summary:
         "A physics-driven Unreal game made for SnakeJam, shortlisted and shown at the SXSW Sydney Games Festival. I was a programmer and level designer.",
       role: "Programmer & level designer",
-      team: "Infynidas, a team of five",
+      team: "Kinetic Magic",
       builtWith: ["Unreal Engine"],
       description:
-        "Become the Snake King of Woodburr. Drag and launch a floppy, physics-driven snake through fully destructible 3D environments, smash everything in your path and send the townsfolk running. Made for SnakeJam at SXSW Sydney 2025, Snake Break was shortlisted and displayed at the SXSW Sydney Games Festival. It's out now for Windows and macOS.",
+        "Become the Snake King of Woodburr. Drag and launch a floppy, physics-driven snake through fully destructible 3D environments, smash everything in your path and send the townsfolk running. Made for SnakeJam at SXSW Sydney 2025.",
+      // highlight: a standout line shown on its own under the description.
+      highlight: "Shortlisted and displayed at the SXSW Sydney Games Festival 2025",
       // Main video from the itch.io page. `poster` is the still used wherever a video can't play.
       media: [
         {
@@ -287,7 +294,7 @@ window.PORTFOLIO = {
         { label: "Play on itch.io", url: "https://kinetic-magic.itch.io/snake-break" },
         { label: "Jam entry", url: "https://itch.io/jam/snakejam/rate/3863691" },
       ],
-      sectionsLabel: "Highlights",
+      numbered: false, // no section count or "01 / 04" numbers on its page
       tools: [
         {
           id: "destruction",
@@ -322,7 +329,7 @@ window.PORTFOLIO = {
     {
       id: "maya-material-maker",
       title: "Maya Material Maker",
-      category: "Collaborative",
+      category: "Tool",
       cover: { src: "assets/media/maya_material_maker_overview.svg", alt: "Maya Material Maker diagram", fit: "contain" },
       summary:
         "A Maya tool that turns a folder of properly named texture maps into a finished material, built for an ALA student's project.",
@@ -343,12 +350,64 @@ window.PORTFOLIO = {
     {
       id: "maya-tool-suite",
       title: "Simple Maya Tool Suite",
-      category: "Personal",
-      builtWith: ["Maya"],
+      category: "Tool Suite",
+      cover: { src: "assets/media/maya_tools_duplicate_around.gif", alt: "Duplicating a mesh around a point in Maya" },
+      summary:
+        "A small suite of everyday Maya helpers for modelling and set dressing: filling holes, duplicating around a point, building windows and clotheslines.",
+      role: "Developer",
+      team: "Personal project",
+      builtWith: ["Python", "Maya", "PySide"],
       description:
-        "A simple suite of tools for use in Maya. Some examples include quick module reloading, mesh duplication around a point and auto fill.",
-      links: [{ label: "View on GitHub", url: "https://github.com/vicluong/maya-tools" }],
-      tools: [],
+        "A simple suite of modelling and set-dressing tools for Maya 2023 to 2026. Each one can be added to a shelf with a couple of lines of Python, and most come with their own PySide interface.",
+      links: [{ label: "View on GitHub", url: MAYA_TOOLS_CODE }],
+      codeFallback: MAYA_TOOLS_CODE,
+      tools: [
+        {
+          id: "auto-fill",
+          name: "Auto Fill",
+          builtWith: ["Maya"],
+          description:
+            "Fills the space between two selected edge borders with tris and quads, no matter how different their edge counts are. It uses Maya's Quadrangulate by default, or can connect every vertex on one border to its closest counterpart on the other.",
+          code: `${MAYA_TOOLS_CODE}/blob/main/auto_fill.py`,
+          media: [{ src: "assets/media/maya_tools_auto_fill.gif", alt: "Auto Fill bridging two edge borders with tris and quads" }],
+        },
+        {
+          id: "create-clothesline",
+          name: "Create Clothesline",
+          builtWith: ["Maya", "PySide"],
+          description:
+            "Builds a clothesline from a set of textures. Images from the project's sourceimages folder become clothing materials that can be renamed, added in any order, and given their own amount and width. The line's length, wire radius, curvature and clothing order randomisation can all be adjusted.",
+          code: `${MAYA_TOOLS_CODE}/tree/main/create_clothesline`,
+          media: [{ src: "assets/media/maya_tools_create_clothesline.gif", alt: "Create Clothesline interface building a clothesline of textured clothing" }],
+        },
+        {
+          id: "create-windows",
+          name: "Create Windows",
+          builtWith: ["Maya", "PySide"],
+          description:
+            "Select the edge borders of a window and an empty wall on the same mesh, and it creates evenly spaced copies of the window across the wall. Set how many windows go across and up, and choose whether they're connected to the wall or just duplicated.",
+          code: `${MAYA_TOOLS_CODE}/tree/main/create_multiple_windows`,
+          media: [{ src: "assets/media/maya_tools_create_windows.gif", alt: "Create Windows filling a wall with evenly spaced windows" }],
+        },
+        {
+          id: "duplicate-around",
+          name: "Duplicate Around",
+          builtWith: ["Maya", "PySide"],
+          description:
+            "Duplicates a mesh around a point a set number of times and connects the copies by their edges. Pick two vertices as the connection points, then choose the axis to rotate around, where the centre sits and how many copies to make.",
+          code: `${MAYA_TOOLS_CODE}/tree/main/duplicate_around_point`,
+          media: [{ src: "assets/media/maya_tools_duplicate_around.gif", alt: "Duplicate Around creating a ring of connected meshes" }],
+        },
+        {
+          id: "reload-modules",
+          name: "Reload Modules",
+          builtWith: ["Python"],
+          description:
+            "Reloads every Python module in a folder, by default the one the script lives in, so tool changes can be tested in Maya without restarting it.",
+          code: `${MAYA_TOOLS_CODE}/blob/main/reload_modules.py`,
+          media: [],
+        },
+      ],
     },
   ],
 };
