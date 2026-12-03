@@ -211,7 +211,7 @@
         </div>
         <dl class="project-facts">
           ${p.role ? `<div><dt>My role</dt><dd>${esc(p.role)}</dd></div>` : ""}
-          ${p.team ? `<div><dt>Team</dt><dd>${esc(p.team)}</dd></div>` : ""}
+          ${p.team ? `<div><dt>${esc(p.teamLabel || "Team")}</dt><dd>${esc(p.team)}</dd></div>` : ""}
           <div><dt>Built with</dt><dd>${chips(p.builtWith)}</dd></div>
           ${tools.length && p.numbered !== false ? `<div><dt>${esc(sectionsLabel(p))}</dt><dd>${tools.length} featured below</dd></div>` : ""}
           ${links ? `<div><dt>Links</dt><dd class="project-links">${links}</dd></div>` : ""}
@@ -223,7 +223,7 @@
           ? `<div class="tools">${tools
               .map((t, i) => {
                 const hasMedia = t.media && t.media.length;
-                const code = t.code || p.codeFallback;
+                const code = t.code; // no own folder/script → no "View code" button
                 return `
                 <section class="tool${hasMedia ? "" : " tool--text"}" id="tool-${t.id}" aria-labelledby="tool-${t.id}-title">
                   ${hasMedia ? `<div class="tool-media" data-media="${t.id}">${renderMedia(t)}</div>` : ""}
@@ -306,6 +306,18 @@
     if (e.target === lightbox) lightbox.close();
   });
 
+  /* ── Scroll cue (Work view) ──────────────────────────────────────────── */
+  const scrollCue = $("#scroll-cue");
+  function updateScrollCue() {
+    const roomBelow = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
+    // Only a hint at the start: fade out once the visitor begins scrolling (or if nothing is below).
+    scrollCue.classList.toggle("is-hidden", window.scrollY > 80 || roomBelow < 40);
+  }
+  window.addEventListener("scroll", updateScrollCue, { passive: true });
+  window.addEventListener("resize", updateScrollCue);
+  // Images loading or a new project rendering change the page height without a scroll.
+  if ("ResizeObserver" in window) new ResizeObserver(updateScrollCue).observe(detailEl);
+
   /* ── Router ──────────────────────────────────────────────────────────── */
   const views = { home: $("#view-home"), work: $("#view-work"), resume: $("#view-resume") };
   let currentView = null;
@@ -322,7 +334,10 @@
       if (!toolId) window.scrollTo(0, 0);
     }
 
-    if (target === "work") selectProject(projectId, toolId, !switching);
+    if (target === "work") {
+      selectProject(projectId, toolId, !switching);
+      requestAnimationFrame(updateScrollCue);
+    }
     if (target === "resume") loadResume();
   }
 

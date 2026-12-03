@@ -23,7 +23,7 @@ const MAYA_TOOLS_CODE = "https://github.com/vicluong/maya-tools";
 
 window.PORTFOLIO = {
   name: "Victor Luong",
-  role: "Pipeline Technical Director", // TODO: set the exact role you're applying for
+  role: "Technical Director", // shown under your name on the home page
   blurb:
     "Pipeline and tools developer. I maintain, expand and optimise pipelines, and build tools across Maya, Houdini, Nuke, RV, USD, Unreal and more.",
   github: REPO,
@@ -37,14 +37,13 @@ window.PORTFOLIO = {
       featured: true, // shown larger on the home page
       title: "ALA Pipeline",
       category: "Studio Pipeline",
-      cover: { src: "assets/media/karmaboy_render.gif", alt: "Karmaboy render sheet with high and low key lighting and AOVs" },
+      cover: { src: "assets/media/karmaboy_modelling.gif", alt: "Karmaboy modelling render" },
       summary:
         "Tools and workflows I built, maintained and optimised for the UTS Animal Logic Academy pipeline, creating cross-DCC tools, Karma render templates and automated quality control templates.",
       builtWith: ["Maya", "Houdini", "Nuke", "Katana", "RV", "USD", "ShotGrid", "Tractor"],
       description:
         "Maintained, expanded upon and optimised the pipeline at UTS Animal Logic Academy. Below are the tools I built or co-built, from render submission and texture transfer to review and validation.",
       links: [{ label: "Browse the code", url: ALA_CODE }],
-      codeFallback: ALA_CODE, // "View code" target for tools without their own `code` link
       sectionsLabel: "Tools & Workflows",
       tools: [
         {
@@ -79,7 +78,10 @@ window.PORTFOLIO = {
           description:
             "Developed a cross-DCC tool that can quickly transfer assets, animations and nodes to other desktops that share the same disk space.",
           code: `${ALA_CODE}/netcopy`,
-          media: [{ src: "assets/media/netcopy1.png", alt: "NetCopy interface" }],
+          media: [
+            { src: "assets/media/netcopy.gif", alt: "NetCopy transferring an asset between desktops" },
+            { src: "assets/media/netcopy1.png", alt: "NetCopy interface" },
+          ],
         },
         {
           id: "karmaboy",
@@ -89,8 +91,11 @@ window.PORTFOLIO = {
             "Developed an automated procedure that runs when a USD layout or animation is published and fully renders the scene in Karma.",
           code: `${ALA_CODE}/karmaboy`,
           media: [
-            { src: "assets/media/karmaboy_render.gif", alt: "Karmaboy render sheet with high and low key lighting and AOVs" },
-            { src: "assets/media/karmaboy_anim_layout.png", alt: "Karmaboy animation / layout render template in Solaris" },          ],
+            { src: "assets/media/karmaboy_modelling.gif", alt: "Karmaboy modelling render" },
+            { src: "assets/media/karmaboy_anim_layout.png", alt: "Karmaboy animation / layout render template in Solaris" },
+            { src: "assets/media/karmaboy_modelling.png", alt: "Karmaboy modelling render network in Solaris: import, camera, wireframe, then wireframe, grey, AO and UV render passes" },
+            { src: "assets/media/modelling_template_for_qc1.png", alt: "Karmaboy modelling QC render template in Houdini" },
+          ],
         },
         {
           id: "comp-jumper",
@@ -153,13 +158,6 @@ window.PORTFOLIO = {
           media: [{ src: "assets/media/anim_usd_rollout1.png", alt: "Animation USD Rollout" }],
         },
         {
-          id: "modelling-template-qc",
-          name: "Modelling Template for QC",
-          builtWith: ["Houdini"],
-          description: "Co-developed a modelling template for use in Houdini for QC.",
-          media: [{ src: "assets/media/modelling_template_for_qc1.png", alt: "Houdini modelling QC template" }],
-        },
-        {
           id: "external-node-validation",
           name: "External Node Validation",
           builtWith: ["Maya", "ShotGrid"],
@@ -200,7 +198,8 @@ window.PORTFOLIO = {
       summary:
         "A cross-DCC pipeline for a student project that automates folder creation, task assignment, versioning and publishing.",
       role: "Pipeline developer",
-      team: "Would You Love Me If I Was a Sheep?, UTS Animal Logic Academy 2026",
+      team: "Would You Love Me If I Was a Sheep?",
+      teamLabel: "Project",
       builtWith: ["Qt", "Maya", "Houdini", "Katana", "Nuke"],
       description:
         "The production pipeline for the Friday Short Film at UTS Animal Logic Academy. Pixie Dust is one toolset that runs inside each DCC and handles folder creation, task assignment, versioning and publishing. Artists spend their time on shots instead of file management, and production always knows who is working on what.",
@@ -329,9 +328,9 @@ window.PORTFOLIO = {
       category: "Tool",
       cover: { src: "assets/media/maya_material_maker.gif", alt: "Auto Material Builder building a material from a texture folder in Maya" },
       summary:
-        "A Maya tool that turns a folder of properly named texture maps into a finished material, built for an ALA student's project.",
+        "A Maya tool that turns a folder of properly named texture maps into a finished material, built for the Soda Cuties project.",
       role: "Tool developer",
-      team: "Built for an ALA student's project",
+      team: "The Cuties",
       builtWith: ["Maya"],
       description:
         "Point it at a folder of properly named texture maps and it builds the material in Maya. Each map is matched to the right input by its name, so artists can skip wiring up shading networks by hand and go straight to look development.",
@@ -358,7 +357,6 @@ window.PORTFOLIO = {
       description:
         "A simple suite of modelling and set-dressing tools for Maya 2023 to 2026. Each one can be added to a shelf with a couple of lines of Python, and most come with their own PySide interface.",
       links: [{ label: "View on GitHub", url: MAYA_TOOLS_CODE }],
-      codeFallback: MAYA_TOOLS_CODE,
       tools: [
         {
           id: "auto-fill",

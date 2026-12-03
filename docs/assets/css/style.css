@@ -386,6 +386,28 @@ button { font: inherit; color: inherit; }
 .project-tab[aria-selected="true"] .project-tab-meta { color: var(--inverse-muted); }
 .project-tab[aria-selected="true"] .project-tab-arrow { background: var(--inverse-fg); color: var(--fg); transform: rotate(90deg); }
 
+/* Scroll cue: floating "more below" arrow on the Work view */
+.scroll-cue {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid #333;
+  background: var(--soft-2);
+  color: var(--fg);
+  box-shadow: var(--shadow);
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity .3s var(--ease), visibility .3s;
+}
+.scroll-cue svg { width: 18px; height: 18px; }
+.scroll-cue.is-hidden { opacity: 0; visibility: hidden; }
+
 /* Project intro */
 .project-detail { margin-top: 56px; scroll-margin-top: calc(var(--nav-h) + 40px); }
 .project-intro {
