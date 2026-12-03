@@ -308,11 +308,15 @@
 
   /* ── Scroll cue (Work view) ──────────────────────────────────────────── */
   const scrollCue = $("#scroll-cue");
+  const toTop = $("#to-top");
   function updateScrollCue() {
     const roomBelow = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
     // Only a hint at the start: fade out once the visitor begins scrolling (or if nothing is below).
     scrollCue.classList.toggle("is-hidden", window.scrollY > 80 || roomBelow < 40);
+    // Back-to-top appears once the visitor is well into the page.
+    toTop.classList.toggle("is-hidden", window.scrollY < window.innerHeight * 0.6);
   }
+  toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }));
   window.addEventListener("scroll", updateScrollCue, { passive: true });
   window.addEventListener("resize", updateScrollCue);
   // Images loading or a new project rendering change the page height without a scroll.

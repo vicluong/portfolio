@@ -408,6 +408,20 @@ button { font: inherit; color: inherit; }
 .scroll-cue svg { width: 18px; height: 18px; }
 .scroll-cue.is-hidden { opacity: 0; visibility: hidden; }
 
+/* Back-to-top button: bottom right of the Work view, once scrolled down */
+.to-top {
+  position: fixed;
+  right: var(--gutter);
+  bottom: 28px;
+  z-index: 20;
+  border-color: #333;
+  background: var(--soft-2);
+  color: var(--fg);
+  box-shadow: var(--shadow);
+  transition: opacity .3s var(--ease), visibility .3s, background .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease);
+}
+.to-top.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
 /* Project intro */
 .project-detail { margin-top: 56px; scroll-margin-top: calc(var(--nav-h) + 40px); }
 .project-intro {
