@@ -61,7 +61,7 @@ window.PORTFOLIO = {
           name: "Karma Lighting Submission",
           builtWith: ["Tractor", "Houdini", "Nuke"],
           summary:
-            "Lighters drop a Farm Submitter node into their Houdini Solaris scene, pick one or more shots, choose the passes and frame range, and press one button. Versioning, publishing, rendering denoised frames on the farm and setting up the shot for review in Nuke all happen automatically.",
+            "Lighters drop a Farm Submitter node into their Houdini Solaris scene, pick one or more shots, choose the passes and frame range, and press one button. Versioning, publishing, rendering denoised frames on the farm and setting up the shot for review in Nuke all happen automatically. A Slack variant exists that reports failed frames as they happen, so lighters know straight away.",
           impact:
             "Rendering, publishing and preparing a shot for review became one button instead of a chain of separate steps, so lighters spend their time lighting rather than managing farm jobs. Quick tests under 10 frames jump to the rush tier for faster feedback, every render reaches ShotGrid already published with a diagnostic ready for dailies, and the farm is shared more fairly because each render only uses the CPU slots it was given.",
           code: `${ALA_CODE}/karma_lighting_submission`,
