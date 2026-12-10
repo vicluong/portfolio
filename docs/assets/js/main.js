@@ -14,6 +14,10 @@
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.3l6.6-.8z"/></svg>';
   const zoomIcon =
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const playIcon =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>';
+  const chevronIcon =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const chips = (items = []) => `<ul class="chips">${items.map((t) => `<li class="chip">${esc(t)}</li>`).join("")}</ul>`;
 
   /* ── Static bits: nav, intro ─────────────────────────────────────────── */
@@ -179,19 +183,79 @@
         ? `<div class="media-thumbs">${media
             .map(
               (m, i) => `
-              <button class="media-thumb" data-index="${i}" aria-pressed="${i === 0}" aria-label="Show ${esc(m.caption || m.alt || `image ${i + 1}`)}">
-                <img src="${esc(m.src)}" alt="" loading="lazy" />
+              <button class="media-thumb${isVideo(m.src) ? " is-video" : ""}" data-index="${i}" aria-pressed="${i === 0}" aria-label="Show ${esc(m.caption || m.alt || `image ${i + 1}`)}">
+                <img src="${esc(isVideo(m.src) ? m.poster || "" : m.src)}" alt="" loading="lazy" />
+                ${isVideo(m.src) ? `<span class="thumb-play">${playIcon}</span>` : ""}
               </button>`
             )
             .join("")}</div>`
         : "";
     return `
-      <button class="media-frame" aria-label="Enlarge image">
-        <img src="${esc(first.src)}" alt="${esc(first.alt || name)}" loading="lazy" />
-        <span class="zoom-hint">${zoomIcon}</span>
-      </button>
+      <div class="media-stage">${mediaFrame(first, name)}</div>
       ${media.some((m) => m.caption) ? `<p class="media-caption">${esc(first.caption || "")}</p>` : ""}
       ${thumbs}`;
+  }
+
+  // The main frame for one media item: a zoomable image, or a video with a playbar to scrub through.
+  function mediaFrame(m, name) {
+    if (isVideo(m.src)) {
+      return `
+        <div class="media-frame is-video">
+          <video src="${esc(m.src)}" ${m.poster ? `poster="${esc(m.poster)}"` : ""} aria-label="${esc(m.alt || name)}"
+                 controls muted loop playsinline preload="metadata" data-autoplay></video>
+        </div>`;
+    }
+    return `
+      <button class="media-frame" aria-label="Enlarge image">
+        <img src="${esc(m.src)}" alt="${esc(m.alt || name)}" loading="lazy" />
+        <span class="zoom-hint">${zoomIcon}</span>
+      </button>`;
+  }
+
+  // Videos play (muted, looping) while on screen and pause when scrolled away; the playbar lets visitors scrub.
+  const videoWatcher =
+    "IntersectionObserver" in window && !reduceMotion
+      ? new IntersectionObserver(
+          (entries) =>
+            entries.forEach(({ target: v, isIntersecting }) => {
+              if (isIntersecting) {
+                if (!v.userPaused) v.play().catch(() => {});
+              } else if (!v.paused) {
+                v.autoPausing = true;
+                v.pause();
+              }
+            }),
+          { threshold: 0.5 }
+        )
+      : null;
+  function watchVideos(root) {
+    root.querySelectorAll("video[data-autoplay]").forEach((v) => {
+      // Respect a visitor's own pause: don't restart the video when it scrolls back into view.
+      v.addEventListener("pause", () => {
+        if (v.autoPausing) v.autoPausing = false;
+        else v.userPaused = true;
+      });
+      v.addEventListener("play", () => (v.userPaused = false));
+      if (videoWatcher) videoWatcher.observe(v);
+    });
+  }
+
+  // "View more": the brief I was given and a step-by-step of how the tool is used, hidden until opened.
+  function renderMore(t) {
+    const steps = t.workflow || [];
+    if (!t.brief && !steps.length) return "";
+    return `
+      <details class="tool-more">
+        <summary><span class="tool-more-label"></span>${chevronIcon}</summary>
+        <div class="tool-more-body">
+          ${t.brief ? `<p class="tool-label">The brief</p><p>${esc(t.brief)}</p>` : ""}
+          ${
+            steps.length
+              ? `<p class="tool-label">How it works</p><ol class="tool-steps">${steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>`
+              : ""
+          }
+        </div>
+      </details>`;
   }
 
   function renderProject(p) {
@@ -233,7 +297,9 @@
                   </div>
                   <div class="tool-body">
                     ${t.builtWith ? chips(t.builtWith) : ""}
-                    <p class="tool-desc">${esc(t.description)}</p>
+                    <p class="tool-desc">${esc(t.summary || t.description)}</p>
+                    ${t.impact ? `<div class="tool-impact"><p class="tool-label">Impact</p><p>${esc(t.impact)}</p></div>` : ""}
+                    ${renderMore(t)}
                     ${code ? `<a class="text-link" href="${esc(code)}" target="_blank" rel="noopener">View code ${arrowIcon}</a>` : ""}
                   </div>
                 </section>`;
@@ -246,13 +312,20 @@
     detailEl.querySelectorAll(".tool-media").forEach((wrap) => {
       const key = wrap.dataset.media;
       const owner = key === "__project" ? p : tools.find((t) => t.id === key);
-      const mainImg = $(".media-frame img", wrap);
+      const stage = $(".media-stage", wrap);
       const caption = $(".media-caption", wrap);
+      const name = owner.name || owner.title;
+      // Images open in the lightbox; videos are scrubbed with their own playbar instead.
+      const bindStage = () => {
+        const frame = $("button.media-frame", stage);
+        if (frame) frame.addEventListener("click", () => openLightbox($("img", frame).src, $("img", frame).alt));
+        watchVideos(stage);
+      };
       wrap.querySelectorAll(".media-thumb").forEach((btn) =>
         btn.addEventListener("click", () => {
           const m = owner.media[+btn.dataset.index];
-          mainImg.src = m.src;
-          mainImg.alt = m.alt || owner.name || owner.title;
+          stage.innerHTML = mediaFrame(m, name);
+          bindStage();
           if (caption) caption.textContent = m.caption || "";
           wrap.querySelectorAll(".media-thumb").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
         })
@@ -264,8 +337,7 @@
         else img.addEventListener("load", fit);
         btn.addEventListener("click", () => openLightbox(img.src, img.alt));
       });
-      const frame = $(".media-frame", wrap);
-      if (frame) frame.addEventListener("click", () => openLightbox(mainImg.src, mainImg.alt));
+      if (stage) bindStage();
     });
   }
 

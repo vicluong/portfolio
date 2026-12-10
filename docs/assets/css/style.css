@@ -485,7 +485,13 @@ button { font: inherit; color: inherit; }
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
   grid-template-areas: ". media" "head media" "body media" ". media";
 }
-.tool > .tool-media { grid-area: media; }
+.tool > .tool-media {
+  grid-area: media;
+  align-self: start;
+  /* Stays in view while the visitor reads a long description or opens View more */
+  position: sticky;
+  top: calc(var(--nav-h) + 40px);
+}
 .tool > .tool-head { grid-area: head; }
 .tool > .tool-body { grid-area: body; }
 
@@ -517,6 +523,49 @@ button { font: inherit; color: inherit; }
   letter-spacing: -.03em;
 }
 .tool-desc { margin: 18px 0 22px; color: var(--muted); font-size: 17px; max-width: 52ch; }
+.tool-label {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--feature-muted);
+}
+/* Impact: the outcome for the studio, set apart from the description */
+.tool-impact {
+  max-width: 52ch;
+  margin: 0 0 20px;
+  padding: 16px 20px;
+  background: linear-gradient(100deg, var(--feature-bg-2), var(--feature-bg) 70%);
+  border: 1px solid var(--feature-line);
+  border-radius: var(--r-md);
+}
+.tool-impact p:last-child { margin: 0; font-size: 16px; line-height: 1.55; }
+/* View more: the brief and step-by-step workflow */
+.tool-more { max-width: 52ch; margin: 0 0 22px; }
+.tool-more summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  cursor: pointer;
+  transition: border-color .2s var(--ease), background .2s var(--ease);
+}
+.tool-more summary::-webkit-details-marker { display: none; }
+.tool-more summary:hover { border-color: var(--muted); }
+.tool-more-label::after { content: "View more"; }
+.tool-more[open] .tool-more-label::after { content: "View less"; }
+.tool-more summary svg { width: 16px; height: 16px; transition: transform .25s var(--ease); }
+.tool-more[open] summary svg { transform: rotate(180deg); }
+.tool-more-body { padding: 18px 0 4px; color: var(--muted); font-size: 16px; }
+.tool-more-body > p:not(.tool-label) { margin: 0 0 18px; }
+.tool-steps { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+.tool-steps li::marker { color: var(--fg); font-weight: 700; }
 
 .tool-media { display: grid; gap: 10px; }
 .media-frame {
@@ -582,6 +631,19 @@ button { font: inherit; color: inherit; }
 }
 .media-row-item img { width: 100%; height: auto; transition: transform .6s var(--ease); }
 .media-row-item:hover img { transform: scale(1.03); }
+/* Videos: shown whole with a native playbar to scrub through (no zoom, no padding) */
+.media-frame.is-video { cursor: auto; background: #000; aspect-ratio: auto; }
+.media-frame.is-video video { display: block; width: 100%; height: auto; max-height: 78vh; }
+.media-thumb { position: relative; }
+.thumb-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: rgba(0,0,0,.35);
+}
+.thumb-play svg { width: 18px; height: 18px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
 .media-caption { font-size: 14px; font-weight: 600; color: var(--muted); text-align: center; min-height: 1.4em; }
 
 .media-thumbs { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
@@ -639,6 +701,7 @@ button { font: inherit; color: inherit; }
     grid-template-areas: "media" "head" "body";
     row-gap: 24px;
   }
+  .tool > .tool-media { position: static; }
   .tool.tool--text,
   .tool.tool--text:nth-child(even) { grid-template-columns: 1fr; grid-template-areas: "head" "body"; row-gap: 0; min-height: 0; }
   .tool--text h4 { margin-bottom: 14px; }
