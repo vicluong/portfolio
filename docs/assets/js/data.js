@@ -49,33 +49,21 @@ window.PORTFOLIO = {
       teamLabel: "Studio",
       builtWith: ["Maya", "Houdini", "Nuke", "Katana", "RV", "USD", "ShotGrid", "Tractor"],
       description:
-        "UTS Animal Logic Academy runs as a working studio, where artists make short films on an industry-style pipeline built on Maya, Houdini, Katana, Nuke, RV, USD, ShotGrid and a Tractor render farm. Throughout 2026 I maintained and expanded that pipeline for the artists and leads using it, helped move the studio's rendering from RenderMan to Houdini's Karma, and made the render farm more efficient. Each tool below explains how it works and what it changed for the studio. Open View more for the original brief and a step-by-step.",
+        "UTS Animal Logic Academy runs as a working studio, where artists make short films on an industry-style pipeline built on Maya, Houdini, Katana, Nuke, RV, USD, ShotGrid and a Tractor render farm. Throughout 2026 I maintained and expanded that pipeline for the artists and leads using it, helped move the studio's rendering from RenderMan to Houdini's Karma, and made the render farm more efficient. Each tool below explains how it works and what it changed for the studio.",
       highlight: "Helped move the studio's rendering from RenderMan to Houdini and Karma",
       links: [{ label: "Browse the code", url: ALA_CODE }],
       sectionsLabel: "Tools & Workflows",
-      // Each tool: `summary` (what it does and how people use it),
-      // `impact` (what changed for the studio), and for "View more": `brief` (what I was asked
-      // to build) and `workflow` (step-by-step). Video media (.mp4) gets a playbar to scrub through;
-      // give it a `poster` still for its thumbnail.
+      // Each tool: `summary` (what it does and how people use it) and `impact` (what changed
+      // for the studio). Video media (.mp4) gets a playbar to scrub through; give it a `poster` still.
       tools: [
         {
           id: "karma-lighting-submission",
           name: "Karma Lighting Submission",
           builtWith: ["Tractor", "Houdini", "Nuke"],
           summary:
-            "Lighters drop a single Farm Submitter node into their Houdini Solaris scene, pick a shot or tick several, choose which passes to render and how many frames (first, middle and last, every 5th or 10th, a custom range or the full shot), add a comment and press one button. Everything after that happens automatically: versioning, publishing, rendering denoised frames on the farm and setting up the shot for review in Nuke.",
+            "Lighters drop a Farm Submitter node into their Houdini Solaris scene, pick one or more shots, choose the passes and frame range, and press one button. Versioning, publishing, rendering denoised frames on the farm and setting up the shot for review in Nuke all happen automatically.",
           impact:
             "Rendering, publishing and preparing a shot for review became one button instead of a chain of separate steps, so lighters spend their time lighting rather than managing farm jobs. Quick tests under 10 frames jump to the rush tier for faster feedback, every render reaches ShotGrid already published with a diagnostic ready for dailies, and the farm is shared more fairly because each render only uses the CPU slots it was given.",
-          brief:
-            "As the studio moved lighting from RenderMan to Houdini's Karma, lighters needed a reliable way to render Karma shots on the Tractor farm that plugged into the existing ShotGrid publishing and Nuke review tools.",
-          workflow: [
-            "Saves the scene as the shot's next lighting version and publishes it to ShotGrid, so every render can be traced back to the exact file that made it.",
-            "Builds a Tractor job with a task for every frame of every pass. Each task exports that frame's USD stage and renders it with Karma, using only the CPU slots Tractor allocated to it.",
-            "Skips frames that already exist, so a job that fails partway through can be re-run without re-rendering finished frames.",
-            "Publishes each pass to ShotGrid, along with its light group splits, once all of its frames have finished.",
-            "Optionally builds a lighting diagnostic in Nuke and a quick bash comp, ready for review as soon as the render completes.",
-            "Can tag the renders for Draft Deletion so test renders are easy to clean up later.",
-          ],
           code: `${ALA_CODE}/karma_lighting_submission`,
           media: [
             {
@@ -91,17 +79,9 @@ window.PORTFOLIO = {
           name: "Mari to Houdini Pipeline",
           builtWith: ["Mari", "Houdini"],
           summary:
-            "Texture artists export straight from Mari with one menu option: every channel is set up as a 4K, 16-bit ACEScg EXR across all UDIMs and saved to the asset's next versioned material folder. In Houdini, a Texture Importer node finds that published version (or always the latest), lists every texture it found, and creates or updates the matching MaterialX image nodes in the connected materials with a button press.",
+            "Texture artists export from Mari with one menu option, saving every channel as a 4K, 16-bit ACEScg EXR to the asset's next versioned material folder. In Houdini, a Texture Importer node finds that version (or always the latest) and creates or updates the matching MaterialX image nodes with a button press.",
           impact:
             "Texture hand-off no longer depends on artists naming files correctly or copying paths between applications. Exports always land in the same versioned place with the same settings, UDIM sets are recognised automatically, and moving a material onto a new texture version is one click instead of re-linking every map, so lookdev keeps pace with texture updates.",
-          brief:
-            "With lookdev moving into Houdini, the studio needed a way to bring Mari textures into Houdini materials that fitted the existing ALA publishing structure, rather than relying on manual exports and file paths.",
-          workflow: [
-            "In Mari, the Houdini export option replaces the current object's export list with one EXR per channel (16-bit half, 4K, ACEScg) and points the export dialog at the next material version folder from the ShotGrid templates.",
-            "The artist checks the export dialog and exports as normal.",
-            "In Houdini, the Texture Importer node reads the asset and version, or 'latest', and builds a parameter for every texture it finds, collapsing UDIM tiles into a single <UDIM> path.",
-            "Each texture is assigned to a material from a menu, and can create a new MaterialX image node or update the existing one, either one at a time or all at once.",
-          ],
           code: `${ALA_CODE}/mari_to_houdini_pipeline`,
           mediaLayout: "row", // show both images side by side instead of thumbnails
           media: [
@@ -117,15 +97,6 @@ window.PORTFOLIO = {
             "Copy and paste between computers. An artist selects nodes, an asset or an animation, gives it a name and presses Send Copy. Anyone else in the studio can open NetCopy in the same application, find it in a searchable list of recent copies, and paste it straight into their own scene.",
           impact:
             "Sharing part of a scene with someone at another desk went from saving a temporary file, sending them the path and having them import it, to two clicks. TDs can hand fixes to artists in seconds, and artists can share set-ups like lights, shaders and cameras with each other without leaving their scene.",
-          brief:
-            "Build a quick way to share pieces of a scene between artists' computers that works the same way in every application the studio uses.",
-          workflow: [
-            "The artist selects what to share, types a name and presses Send Copy. NetCopy saves it to a shared folder, named after the current scene, with a timestamp.",
-            "On any other computer, the NetCopy window lists recent copies with the time they were sent, filterable by name and split into pages.",
-            "Paste brings the copy into the current scene: Maya imports it, and Houdini pastes the nodes into whichever network the artist is looking at.",
-            "If a Maya export fails because of unknown nodes, NetCopy offers to remove them and try again.",
-            "Each application only implements export, import and listing on a shared base class, which made it straightforward to add Katana and Nuke.",
-          ],
           code: `${ALA_CODE}/netcopy`,
           media: [
             {
@@ -144,15 +115,6 @@ window.PORTFOLIO = {
             "Every modelling, layout or animation publish is rendered in Karma and sent for review automatically. Models go through a QC template with wireframe, grey, ambient occlusion and UV passes alongside high- and low-key lighting in interior and exterior set-ups, while layout and animation publishes get a full Karma render of the shot.",
           impact:
             "Every publish is reviewed rendered the same way, under the same lighting, so problems with geometry, UVs or animation show up in dailies before the work moves downstream. Artists get a proper render of their work without needing to know how to light or render it, and supervisors can compare publishes side by side on equal terms.",
-          brief:
-            "Give the modelling, layout and animation departments consistent Karma renders of every publish for review, without artists having to set up lighting or render anything themselves.",
-          workflow: [
-            "When an artist publishes, Karmaboy copies a template scene into a new timestamped archive folder, so every render is kept separately.",
-            "It loads the latest version of the modelling or animation render template, so improvements to the template reach every render automatically.",
-            "It sets the ShotGrid context from the publish (shot or asset, step, task, artist and version) and creates the next render version folder.",
-            "It renders on the Tractor farm and submits the result for review. Shots can also be sent as a direct Tractor job instead of cooking the TOP network.",
-            "The modelling QC render template was co-developed.",
-          ],
           code: `${ALA_CODE}/karmaboy`,
           media: [
             {
@@ -173,15 +135,6 @@ window.PORTFOLIO = {
             "Compositors pick another shot in a Nuke panel and their current comp moves onto it: saved as that shot's next WIP version, with every Read node repointed to its latest lighting passes and plates, cameras swapped for its latest camera, and the frame range set from ShotGrid. It finishes with a summary of anything it couldn't repoint.",
           impact:
             "Shots in a sequence often share most of their comp. Instead of rebuilding a script or repointing dozens of Read nodes by hand, compositors carry a finished look across the sequence in one step. Comps stay consistent from shot to shot, and the final report means nothing quietly renders with another shot's passes.",
-          brief:
-            "Let compositors reuse a finished comp on other shots without rebuilding it or hand-editing every file path.",
-          workflow: [
-            "The compositor opens the Comp Jumper panel and chooses the target shot.",
-            "The script is saved as that shot's next WIP version and the session switches to it.",
-            "Every lighting and plate Read node is repointed to the target shot's latest versions.",
-            "USD and Alembic cameras are swapped for the target shot's latest camera, and the frame range is set from ShotGrid.",
-            "A summary lists any Read nodes that couldn't be repointed, so they can be checked by hand.",
-          ],
           code: `${ALA_CODE}/comp_jumper`,
           media: [
             {
@@ -199,13 +152,6 @@ window.PORTFOLIO = {
             "Inside RV, reviewers choose a department step and task, then either a whole sequence or a hand-picked set of shots, and the latest review renders for all of them load at once.",
           impact:
             "Setting up a review session no longer means finding each shot's latest render and loading it one at a time. A whole sequence is ready to play in a few clicks, always on the latest versions, which keeps dailies moving.",
-          brief: "Make it quick to load a sequence's latest renders into RV for review, straight from ShotGrid.",
-          workflow: [
-            "The reviewer opens the Task Selection dialog from RV's menu.",
-            "They choose a step and task, then a sequence or individual shots, with All and None shortcuts.",
-            "The tool looks up each shot's latest review renders through ShotGrid and adds them as sources.",
-            "It only loads once RV's ShotGrid Toolkit start-up has finished, so it always runs against the studio's pipeline configuration rather than RV's default one.",
-          ],
           code: `${ALA_CODE}/rv_plugins`,
           media: [
             {
@@ -223,12 +169,6 @@ window.PORTFOLIO = {
             "From RV's ALA Tools menu, reviewers bring the current source, or every loaded source, up to its latest version on disk. It works for both movies and image sequences, such as shot.v003.mov or shot_v003.####.exr.",
           impact:
             "When new renders land during a review, the session is brought up to date in one click instead of being rebuilt. It never points a source at a version with no files on disk, so the session doesn't break on renders that haven't arrived.",
-          brief: "Let reviewers pick up new renders mid-session without reloading everything.",
-          workflow: [
-            "Reads the version number from each source's file name.",
-            "Looks for higher versions alongside it on disk and picks the latest one that has files.",
-            "Repoints the source and reports how many sources were updated.",
-          ],
           code: `${ALA_CODE}/rv_plugins`,
           media: [
             {
@@ -246,12 +186,6 @@ window.PORTFOLIO = {
             "Reviewers step the current source, or all sources, up or down one version with Ctrl+PgUp and Ctrl+PgDown to compare iterations of a shot in place.",
           impact:
             "Comparing a shot with its earlier versions no longer means loading each one as a separate source. Artists and supervisors flick between iterations to see exactly what changed, and missing versions are skipped automatically.",
-          brief: "Make it fast to compare versions of the same shot during review.",
-          workflow: [
-            "Ctrl+PgUp and Ctrl+PgDown step the current source; the ALA Tools menu also steps every source at once.",
-            "Versions with no files on disk are skipped, so each step lands on something viewable.",
-            "Works with movies and image sequences that follow the studio's versioned naming.",
-          ],
           code: `${ALA_CODE}/rv_plugins`,
           media: [
             {
@@ -269,12 +203,6 @@ window.PORTFOLIO = {
             "Artists select a camera with depth of field turned on and run the tool. It creates a focus point locator, and the distance from the camera to that locator drives the camera's focus distance, shown in the viewport with a distance measure. Moving the locator onto the subject sets the focus.",
           impact:
             "Focus is set by placing a locator in the scene rather than measuring and typing in distances, which makes depth of field and rack focuses much quicker to block out and adjust.",
-          brief: "Give artists a quicker, more visual way to control camera depth of field in Maya.",
-          workflow: [
-            "Checks that exactly one camera is selected, that it has depth of field on and that it doesn't already have a focus point.",
-            "Stores the camera's existing focus distance settings, then links the new locator to it.",
-            "Hiding the locator unlinks it temporarily; deleting it removes the whole setup and restores the camera's original focus settings.",
-          ],
           code: `${ALA_CODE}/focal_point_tracking`,
           media: [{ src: "assets/media/focal_point_tracker1.png", alt: "Focal point locator driving camera depth of field" }],
         },
@@ -286,13 +214,6 @@ window.PORTFOLIO = {
             "The studio's comp template now lays out every light group of each character, such as rim, fill and bounce, as its own adjustable branch, so compositors can balance individual lights directly in Nuke.",
           impact:
             "Small lighting changes can be made in comp instead of going back to lighting for a re-render. Compositors make those adjustments themselves in minutes, and lighters get fewer small re-render requests.",
-          brief:
-            "With Karma renders now split into light groups, extend the existing Comp Builder so compositors could make use of those splits.",
-          workflow: [
-            "The compositor picks a lighting version in the Comp Builder panel, or locks it to the latest, and constructs the comp.",
-            "Each character or element gets its own block, with its light groups laid out as separate branches.",
-            "Light groups are published alongside each pass by Karma Lighting Submission, so they are picked up automatically.",
-          ],
           media: [{ src: "assets/media/comp_builder_lpe.png", alt: "Comp Builder building per-character light group comps in Nuke" }],
         },
         {
@@ -303,7 +224,6 @@ window.PORTFOLIO = {
             "When a rig is republished as USD, the rigger chooses which shots use it, or all of them, and the rig changes are rolled into those shots' USD animation.",
           impact:
             "Rig fixes reach every affected shot without each animator updating and republishing their animation by hand, so shots stay in sync with the latest rig.",
-          brief: "A co-developed tool to make sure rig updates reach the animations that depend on them.",
           media: [{ src: "assets/media/anim_usd_rollout1.png", alt: "Choosing the shots to roll a rig update out to" }],
         },
         {
@@ -314,7 +234,6 @@ window.PORTFOLIO = {
             "A check in the ShotGrid publisher that looks for nodes outside an asset's group that still affect it. If any are found, the Maya scene and its USD, Alembic and OBJ cache publishes fail with a list of issues, unless the artist chooses to allow them.",
           impact:
             "Nodes outside an asset change how it looks in the artist's scene but aren't included when it's exported, so the asset would arrive differently downstream. Catching this at publish time stops broken assets reaching other departments and saves the time spent tracking the problem down later.",
-          brief: "Stop assets being published with hidden dependencies on nodes outside the asset.",
           media: [
             { src: "assets/media/external_node_validation1.png", alt: "Publish failing on outside nodes affecting the asset group" },
             { src: "assets/media/external_node_validation2.png", alt: "Publish items flagged by the validation" },
@@ -328,24 +247,11 @@ window.PORTFOLIO = {
             "An optional way to cache animated geometry to USD as value clips: one small file per frame for the data that changes, plus a topology file and a manifest that are written once and shared by every frame.",
           impact:
             "Data that doesn't change between frames is no longer written again on every frame, which saves disk space on large caches, and clips can be reused instead of being cached again.",
-          brief: "Reduce the disk space used by animated USD caches and make animation clips reusable.",
           media: [
             { src: "assets/media/geo_clip_sequence3.png", alt: "Geometry sequence clips written per frame alongside a manifest and topology file" },
             { src: "assets/media/geo_clip_sequence2.png", alt: "Geometry sequence clip settings" },
             { src: "assets/media/geo_clip_sequence1.png", alt: "Geometry sequence clip toggle" },
           ],
-        },
-        {
-          id: "draft-deletion",
-          name: "Draft Deletion",
-          builtWith: ["Houdini", "ShotGrid"],
-          summary:
-            "Artists tag renders as disposable when they submit them, with Mark for Draft Deletion on the Farm Submitter. The tag is stored on each publish in ShotGrid, so tagged renders can be found and deleted in bulk later.",
-          impact:
-            "Test renders no longer sit on the server indefinitely. Artists mark throwaway renders at the moment they make them, and the studio can reclaim that disk space in one pass without anyone guessing which renders are safe to delete.",
-          brief:
-            "Give artists a way to flag test renders as disposable, so the studio could free up disk space without risking important work.",
-          media: [{ src: "assets/media/draft_deletion.png", alt: "Publishes marked for draft deletion in ShotGrid" }],
         },
       ],
     },

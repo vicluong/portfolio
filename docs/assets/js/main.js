@@ -16,8 +16,6 @@
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const playIcon =
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>';
-  const chevronIcon =
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const chips = (items = []) => `<ul class="chips">${items.map((t) => `<li class="chip">${esc(t)}</li>`).join("")}</ul>`;
 
   /* ── Static bits: nav, intro ─────────────────────────────────────────── */
@@ -240,22 +238,11 @@
     });
   }
 
-  // "View more": the brief I was given and a step-by-step of how the tool is used, hidden until opened.
-  function renderMore(t) {
-    const steps = t.workflow || [];
-    if (!t.brief && !steps.length) return "";
-    return `
-      <details class="tool-more">
-        <summary><span class="tool-more-label"></span>${chevronIcon}</summary>
-        <div class="tool-more-body">
-          ${t.brief ? `<p class="tool-label">The brief</p><p>${esc(t.brief)}</p>` : ""}
-          ${
-            steps.length
-              ? `<p class="tool-label">How it works</p><ol class="tool-steps">${steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>`
-              : ""
-          }
-        </div>
-      </details>`;
+  // Impact: one outcome per sentence, each marked with an arrow.
+  function renderImpact(text) {
+    if (!text) return "";
+    const points = text.split(/(?<=[.!?])\s+(?=[A-Z])/);
+    return `<ul class="tool-impact">${points.map((pt) => `<li>${arrowIcon}<span>${esc(pt)}</span></li>`).join("")}</ul>`;
   }
 
   function renderProject(p) {
@@ -297,9 +284,9 @@
                   </div>
                   <div class="tool-body">
                     ${t.builtWith ? chips(t.builtWith) : ""}
+                    ${t.impact ? `<p class="tool-label">How it's used</p>` : ""}
                     <p class="tool-desc">${esc(t.summary || t.description)}</p>
-                    ${t.impact ? `<div class="tool-impact"><p class="tool-label">Impact</p><p>${esc(t.impact)}</p></div>` : ""}
-                    ${renderMore(t)}
+                    ${t.impact ? `<p class="tool-label">Impact</p>${renderImpact(t.impact)}` : ""}
                     ${code ? `<a class="text-link" href="${esc(code)}" target="_blank" rel="noopener">View code ${arrowIcon}</a>` : ""}
                   </div>
                 </section>`;

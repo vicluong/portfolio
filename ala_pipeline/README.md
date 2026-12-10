@@ -15,7 +15,6 @@
 - [Modelling Template For QC](#modelling-template-for-qc)
 - [External Node Validation](#external-node-validation)
 - [Geometry Sequence Clips Integration](#geometry-sequence-clips-integration)
-- [Draft Deletion](#draft-deletion)
 
 
 ## Karma Lighting Submission
@@ -196,17 +195,3 @@ Implemented the optional use of geometry sequence clips to save disk space and r
   <br>
   <img src="../docs/assets/media/geo_clip_sequence3.png" width="70%" alt="Geometry Sequence Clips Integration - Preview 3">
 </p>
-
----
-
-## Draft Deletion
-
-**Built with:** Houdini, ShotGrid
-
-Implemented the ability to tag renders in ShotGrid and then delete them later on.
-
-<p align="center">
-  <img src="../docs/assets/media/draft_deletion.png" width="100%" alt="Draft Deletion">
-</p>
-
-<!-- Code snippet / Images -->
