@@ -1,10 +1,8 @@
-"""
-update_shots.py  --  RV package mode: Update to Latest Version
+"""RV package mode that updates sources to their latest version.
 
-Adds under ALA Tools buttons to Update to Latest Version. For every sourced
-file whose name has [_.]v{03d}[_.] (shot.v003.mov, shot_v003.####.exr,
-shot_v003.1001.exr) the source is repointed to the latest version. There are
-two buttons to update either the current source or all sources.
+Adds two options under the ALA Tools menu, for the current source or all
+sources. Sources whose file name has [_.]v###[_.], like shot.v003.mov or
+shot_v003.####.exr, are repointed to the latest version that has files.
 """
 
 import os
@@ -16,7 +14,14 @@ from rv import commands, extra_commands, rvtypes
 _VERSION_RE = re.compile(r"^v(\d+)$")
 
 
-def update_to_latest_version_path(update_all: bool = True):
+def update_to_latest_version_path(update_all: bool = True) -> None:
+    """Updates the current source, or all sources, to the latest version.
+
+    Shows how many sources changed.
+
+    Args:
+        update_all: Whether to update every source instead of the current one.
+    """
     updated_nodes = 0
 
     if update_all:
@@ -37,6 +42,14 @@ def update_to_latest_version_path(update_all: bool = True):
     extra_commands.displayFeedback(msg, 3.0)
 
 def update_source_node(node: str) -> int:
+    """Updates a source node to its latest version.
+
+    Args:
+        node: The RVFileSource node.
+
+    Returns:
+        1 if the source changed, otherwise 0.
+    """
     current_files = commands.getStringProperty(node + ".media.movie")[0]
     additional_media = list(commands.getStringProperty(node + ".media.movie"))[1:]
 
@@ -54,9 +67,16 @@ def update_source_node(node: str) -> int:
     return 1
 
 def get_latest_version_path(current_files: str) -> str:
-    """
-    Given a path inside a versioned directory structure, return the
-    equivalent path under the highest version folder.
+    """Gets a source's path under its latest version.
+
+    Versions without files are skipped.
+
+    Args:
+        current_files: The source's media path.
+
+    Returns:
+        The new path, or None if the source is already on its latest version or
+        has no v### folder.
     """
     current_files = os.path.abspath(current_files)
 
@@ -130,7 +150,9 @@ def get_latest_version_path(current_files: str) -> str:
     return None
 
 class UpdateVersionsMode(rvtypes.MinorMode):
-    def __init__(self):
+    """RV mode that adds the update to latest options to ALA Tools."""
+    def __init__(self) -> None:
+        """Registers the mode and its menu items."""
         rvtypes.MinorMode.__init__(self)
         self.init(
             "update-to-latest-version",
@@ -142,12 +164,27 @@ class UpdateVersionsMode(rvtypes.MinorMode):
             ])],
         )
 
-    def update_single(self, event):
+    def update_single(self, event: object) -> None:
+        """Updates the current source to its latest version.
+
+        Args:
+            event: The menu event.
+        """
         update_to_latest_version_path(update_all=False)
 
-    def update_all(self, event):
+    def update_all(self, event: object) -> None:
+        """Updates all sources to their latest version.
+
+        Args:
+            event: The menu event.
+        """
         update_to_latest_version_path(update_all=True)
 
 
-def createMode():
+def createMode() -> UpdateVersionsMode:
+    """Creates the mode for RV to load.
+
+    Returns:
+        The mode.
+    """
     return UpdateVersionsMode()

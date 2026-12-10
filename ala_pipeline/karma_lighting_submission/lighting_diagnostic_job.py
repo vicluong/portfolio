@@ -1,8 +1,16 @@
+"""Spools the lighting diagnostic farm job for a shot."""
+
 import shotgun_utils
 import tractor.api.author
 
 
-def create_lighting_diagnostic_job(shot_name, frames):
+def create_lighting_diagnostic_job(shot_name: str, frames: str) -> None:
+    """Spools a job that runs create_lighting_diagnostic.py in Nuke.
+
+    Args:
+        shot_name: The shot code.
+        frames: The frame range, e.g. 1001-1100.
+    """
     print("Creating lighting diagnostic job")
     proj_code = shotgun_utils.get_project_code()
 

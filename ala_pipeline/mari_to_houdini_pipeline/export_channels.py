@@ -1,14 +1,32 @@
-﻿import mari
+﻿"""Exports Mari textures and shaders.
+
+Exports channels and PxrSurface shaders (as USD looks) to ShotGrid template
+paths and spools maketexs farm jobs. Also sets up channel exports for Houdini.
+"""
+
+import mari
 import mariUsd
 import sgtk
 import tractor.api.author
 import os
 import re
 from pathlib import Path
+from typing import Optional
 import PySide2.QtWidgets as widgets
 from mari_pipeline import utils
 
-def GetMaterialExportRoot(texture_output_template_name, geo, shader_name=None):
+def GetMaterialExportRoot(texture_output_template_name: str, geo: mari.GeoEntity,
+                          shader_name: Optional[str] = None) -> Optional[str]:
+    """Gets an export path from a template for a geo.
+
+    Args:
+        texture_output_template_name: The template name.
+        geo: The Mari geo.
+        shader_name: The material name, if the template needs one.
+
+    Returns:
+        The path, or None if it can't be built.
+    """
 
     try:
         try:
@@ -40,7 +58,17 @@ def GetMaterialExportRoot(texture_output_template_name, geo, shader_name=None):
     
     return output_path
 
-def GetChannelExportPath(channel):
+def GetChannelExportPath(channel: mari.Channel) -> Optional[str]:
+    """Gets the WIP texture export path for a channel.
+
+    Shows a message if the channel isn't in ACEScg or Raw.
+
+    Args:
+        channel: The Mari channel.
+
+    Returns:
+        The path, or None if it can't be built.
+    """
     try:
         try:
             asset_name_and_version = mari.projects.current().name()
@@ -76,7 +104,16 @@ def GetChannelExportPath(channel):
     
     return output_path
 
-def MakeTexsJob(asset_name_and_version, directory):
+def MakeTexsJob(asset_name_and_version: str, directory: str) -> int:
+    """Spools a job that runs maketexs on a folder.
+
+    Args:
+        asset_name_and_version: The Mari project name, used in the job title.
+        directory: The texture folder.
+
+    Returns:
+        The job id.
+    """
     job = tractor.api.author.Job()\
 
     cmd = ["maketexs", "--dir=%s" % directory, "--mode=periodic", "--skipaces"]
@@ -95,7 +132,12 @@ def MakeTexsJob(asset_name_and_version, directory):
 
     return jobid
 
-def ExportChannels():
+def ExportChannels() -> None:
+    """Exports the current geo's channels and spools a maketexs job.
+
+    Channels with several layers are flattened on a duplicate first. Stops with
+    a message if a channel isn't allowed or can't be exported.
+    """
     allowed_channel_names = ["basecolor", "height", "SSS", "roughness", "normal", "metallic", "opacity"]
 
     try:
@@ -168,12 +210,63 @@ def ExportChannels():
     
     mari.utils.message("Successfully exported textures for '%s' and job to make tex files sent off with id %s!" % (asset_name_and_version, str(jobid)))
 
-def ExportAllGeoPxrSurfaces(texture_output_dir=None, lookfile_output_dir=None, texture_output_template_name=None, lookfile_output_template_name=None, texture_output_material_template_name=None, lookfile_output_material_template_name=None, pxrsurface=None ,exportManager=None, display=False):
+def ExportAllGeoPxrSurfaces(
+    texture_output_dir: Optional[str] = None,
+    lookfile_output_dir: Optional[str] = None,
+    texture_output_template_name: Optional[str] = None,
+    lookfile_output_template_name: Optional[str] = None,
+    texture_output_material_template_name: Optional[str] = None,
+    lookfile_output_material_template_name: Optional[str] = None,
+    pxrsurface: Optional[mari.Shader] = None,
+    exportManager: Optional[
+        mariUsd.usdMultiShaderExportDialog.MultiShaderExportWidget] = None,
+    display: bool = False,
+) -> None:
+    """Runs ExportPxrSurface for every ShotGrid geo in the project.
+
+    Takes the same arguments as ExportPxrSurface, except geo.
+    """
     
     for geo in utils.get_all_sg_geo():
         ExportPxrSurface(texture_output_dir=texture_output_dir, lookfile_output_dir=lookfile_output_dir, texture_output_template_name=texture_output_template_name, lookfile_output_template_name=lookfile_output_template_name, texture_output_material_template_name=texture_output_material_template_name, lookfile_output_material_template_name=lookfile_output_material_template_name, pxrsurface=pxrsurface, exportManager=exportManager, display=display, geo=geo)
 
-def ExportPxrSurface(texture_output_dir=None, lookfile_output_dir=None, texture_output_template_name=None, lookfile_output_template_name=None, texture_output_material_template_name=None, lookfile_output_material_template_name=None, pxrsurface=None ,exportManager=None, display=False, geo=None):
+def ExportPxrSurface(
+    texture_output_dir: Optional[str] = None,
+    lookfile_output_dir: Optional[str] = None,
+    texture_output_template_name: Optional[str] = None,
+    lookfile_output_template_name: Optional[str] = None,
+    texture_output_material_template_name: Optional[str] = None,
+    lookfile_output_material_template_name: Optional[str] = None,
+    pxrsurface: Optional[mari.Shader] = None,
+    exportManager: Optional[
+        mariUsd.usdMultiShaderExportDialog.MultiShaderExportWidget] = None,
+    display: bool = False,
+    geo: Optional[mari.GeoEntity] = None,
+) -> None:
+    """Exports a geo's PxrSurface shaders as USD looks.
+
+    Spools a maketexs job for each exported shader. Uses the material templates
+    when the geo has model_variant metadata.
+
+    Args:
+        texture_output_dir: The texture folder, or None to use a template.
+        lookfile_output_dir: The look file folder, or None to use a template.
+        texture_output_template_name: The texture template name.
+        lookfile_output_template_name: The look file template name.
+        texture_output_material_template_name: The texture template name for
+            geo with model variants.
+        lookfile_output_material_template_name: The look file template name for
+            geo with model variants.
+        pxrsurface: The shader to export, or None for every PxrSurface on the
+            geo.
+        exportManager: The USD export widget, or None to create one.
+        display: Whether to show errors in a message instead of raising them.
+        geo: The geo to export, or None for the current geo.
+
+    Raises:
+        Exception: If display is False and there is nothing to export or the
+            export fails.
+    """
 
     if not geo:
         geo = mari.geo.current()
@@ -321,7 +414,17 @@ def ExportPxrSurface(texture_output_dir=None, lookfile_output_dir=None, texture_
             #mari.utils.message(, buttons=widgets.QMessageBox.StandardButtons(widgets.QMessageBox.StandardButton.Ok|widgets.QMessageBox.StandardButton.Open))
 
 #Adapted from mariUsd.usdMultiShaderExportDialog - added error raise for GUI reasons
-def exportUsd(exportManager):
+def exportUsd(
+        exportManager: mariUsd.usdMultiShaderExportDialog.MultiShaderExportWidget
+) -> None:
+        """Exports the export manager's checked materials as a USD look.
+
+        Args:
+            exportManager: The USD export widget.
+
+        Raises:
+            mariUsd.usdShadeExport.UsdShadeExportError: If the export fails.
+        """
         exportManager.saveSettings()
         exportManager.model.saveMaterials()
 
@@ -382,34 +485,39 @@ def exportUsd(exportManager):
             mari.utils.message(error.message, error.title, icon=widgets.QMessageBox.Critical, details=error.details)
             raise error
 
-def GetChannelExportPathHoudini():
-    try:
-        try:
-            asset_name_and_version = mari.projects.current().name()
-        except:
-            mari.utils.message('Please open a project first.')
-            return
-        engine = sgtk.platform.current_engine()
+def GetChannelExportPathHoudini() -> Optional[str]:
+    """Gets the next material version folder for a Houdini texture export.
 
-        tk = engine.sgtk
-        texture_output_template = tk.templates['houdini_wip_asset_textures_version']
-
-        fields = engine.context.as_template_fields(texture_output_template)
-        fields["version"] = int(asset_name_and_version.rsplit("_v", 1)[1])
-
-        output_path = texture_output_template.apply_fields(fields)
-
-        object_name = asset_name_and_version.rsplit("_v", 1)[0]
-
-        output_path = str(Path(output_path) / object_name)
-
-    except Exception as e:
-        print("Failed to build the Mari output path: %s" % e)
+    Returns:
+        The folder, or None if no project is open or ShotGrid isn't running.
+    """
+    project = mari.projects.current()
+    if project is None:
+        mari.utils.message('Please open a project first.')
         return None
-    
-    return output_path
 
-def ExportChannelsManagerHoudini():
+    engine = sgtk.platform.current_engine()
+    if engine is None:
+        mari.utils.message("No ShotGrid engine running - launch Mari from ShotGrid.")
+        return None
+
+    tk = engine.sgtk
+    template = tk.templates['mari_publish_texture_export_root']
+
+    fields = engine.context.as_template_fields(template)
+    next_version = GetNextVersion(tk, template, fields)
+
+    # Version folder (.../material/v###); add material_name to fields for the full root later on
+    version_root = tk.templates['publish_asset_task_root'].apply_fields(fields)
+
+    return str(Path(version_root) / "material" / f"v{next_version:03d}")
+
+def ExportChannelsManagerHoudini() -> None:
+    """Opens the export dialog set up to export channels for Houdini.
+
+    Replaces the current geo's export items with a half-float ACEScg EXR item
+    per channel, and sets the export root to the next material version folder.
+    """
     current_geo = mari.geo.current()
     if not current_geo:
         mari.utils.message("No active geometry found in the scene.")
@@ -427,14 +535,15 @@ def ExportChannelsManagerHoudini():
         mari.exports.addExportItem(eItem, current_geo)
 
     export_items = mari.exports.exportItemList(current_geo)
+    object_name = mari.projects.current().name().rsplit("_v", 1)[0]
 
     for item in export_items:
         item.setDepth("16bit (Half)")
         item.setResolution("4096 x 4096")
         item.setColorspace("ACEScg")
 
-        object_name = mari.projects.current().name().rsplit("_v", 1)[0]
-        file_template = f"{object_name}.$CHANNEL.$UDIM.exr"
+        source_name = item.sourceNode().name()
+        file_template = f"{source_name}/{object_name}.$CHANNEL.$UDIM.exr"
         item.setFileTemplate(file_template)
 
     mari.app.activateMainWindow()
@@ -453,3 +562,32 @@ def ExportChannelsManagerHoudini():
                               key=lambda edit: abs(edit.y() - label.y()))
             channel_export_path = GetChannelExportPathHoudini()
             target_edit.setText(channel_export_path)
+
+def GetNextVersion(tk: sgtk.Sgtk, template: sgtk.Template, fields: dict[str, object]) -> int:
+    """Finds the next available version number for a template.
+
+    Searches disk for every path matching the template, with any version or
+    material.
+
+    Args:
+        tk: The Toolkit instance.
+        template: The template to search.
+        fields: The template fields to match.
+
+    Returns:
+        The highest version found plus 1, or 1 if nothing has been published.
+    """
+    # Keys we want to match against anything on disk, rather than a specific value.
+    wildcard_keys = ["version", "material_name"]
+
+    existing_paths = tk.paths_from_template(template, fields, skip_keys=wildcard_keys)
+    if not existing_paths:
+        return 1
+
+    existing_versions = []
+    for path in existing_paths:
+        path_fields = template.get_fields(path)
+        existing_versions.append(path_fields["version"])
+
+    latest_version = max(existing_versions)
+    return latest_version + 1

@@ -1,8 +1,19 @@
+"""Farm task that exports a LOP stage to USD for husk to render.
+
+Run with hython by karma_render_frame.sh.
+"""
+
 from optparse import OptionParser
 import hou
+from pxr import UsdUtils
 
 
-def main():
+def main() -> None:
+    """Exports a LOP node's stage at one frame as a flattened USD file.
+
+    Takes the hip file (-f), LOP node (-n), output path (-o) and frame (-F)
+    from the command line.
+    """
     # Rendering frames requires a USD file to work on first in order to render within the blade
 
     p = OptionParser()
@@ -23,7 +34,9 @@ def main():
 
     stage = hou.node(opts.node).stage()
 
-    stage.Export(opts.output)
+    flat_layer = UsdUtils.FlattenLayerStack(stage)
+
+    flat_layer.Export(opts.output)
 
 
 if __name__ == "__main__":

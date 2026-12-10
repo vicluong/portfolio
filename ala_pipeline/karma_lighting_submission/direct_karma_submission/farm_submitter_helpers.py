@@ -1,9 +1,26 @@
+"""Helpers for the Farm Submitter and applicability nodes.
+
+Works out which shots and passes apply from the applicability nodes in
+/obj/lopnet1, and rebuilds the shot and pass checkboxes on those nodes.
+"""
+
+from typing import Optional
+
 import hou
 
 
 # ----------------------------- Get valid items -----------------------------
 
 def get_pass_types(shot: str) -> list[str]:
+    """Gets the passes that apply to a shot.
+
+    Args:
+        shot: The shot code.
+
+    Returns:
+        The pass names of the applicability nodes in /obj/lopnet1 that apply to
+        the shot.
+    """
     parent_node = hou.node("/obj/lopnet1")
 
     if not parent_node:
@@ -24,13 +41,34 @@ def get_pass_types(shot: str) -> list[str]:
 
     return pass_types
 
-def get_valid_pass(shot: str, applicability_node: hou.node):
+def get_valid_pass(shot: str, applicability_node: hou.Node) -> Optional[str]:
+    """Gets an applicability node's pass if it applies to a shot.
+
+    Args:
+        shot: The shot code.
+        applicability_node: The applicability_<pass> node.
+
+    Returns:
+        The pass name, or None if the node doesn't apply to the shot.
+    """
     if is_shot_applicable(applicability_node, shot):
         return applicability_node.name().split("_", 1)[1]
 
     return None
 
-def is_shot_applicable(applicability_node: hou.node, shot: str) -> bool:
+def is_shot_applicable(applicability_node: hou.Node, shot: str) -> bool:
+    """Checks whether an applicability node applies to a shot.
+
+    Uses the node's shot checkbox if it has the Applicable Shots folder,
+    otherwise checks whether the shot is in its typed applicability string.
+
+    Args:
+        applicability_node: The applicability_<pass> node.
+        shot: The shot code.
+
+    Returns:
+        True if the node applies to the shot.
+    """
     # Checkbox mode: node has the applicable_shots folder
     ptg = applicability_node.parmTemplateGroup()
     if ptg.find("applicable_shots") is not None:
@@ -43,7 +81,12 @@ def is_shot_applicable(applicability_node: hou.node, shot: str) -> bool:
         return False
     return shot in typed.evalAsString()
 
-def get_valid_shots():
+def get_valid_shots() -> list[str]:
+    """Gets the context shots that have at least one applicable pass.
+
+    Returns:
+        The shot codes.
+    """
     valid_shots = []
 
     parm = hou.node("/obj/alacontext1").parm("ctx_menu")
@@ -61,7 +104,14 @@ def get_valid_shots():
 
 # ------------------------------ UI helpers ------------------------------
 
-def refresh_submitter_ui(node: hou.node):
+def refresh_submitter_ui(node: hou.Node) -> None:
+    """Rebuilds the Farm Submitter's shot or pass checkboxes.
+
+    Shows shot checkboxes in multi-shot mode, otherwise pass checkboxes.
+
+    Args:
+        node: The Farm Submitter node.
+    """
     multi = bool(node.parm("multi_shot").eval())
 
     remove_folder(node, "specific_passes")
@@ -72,7 +122,16 @@ def refresh_submitter_ui(node: hou.node):
     else:
         create_pass_checkboxes(node)
 
-def set_hidden_parm(node: hou.node, name: str, hidden: bool):
+def set_hidden_parm(node: hou.Node, name: str, hidden: bool) -> None:
+    """Shows or hides a parm on a node.
+
+    The parm template group is only reset if the parm's visibility changes.
+
+    Args:
+        node: The node.
+        name: The parm name.
+        hidden: Whether to hide the parm.
+    """
     ptg = node.parmTemplateGroup()
     template = ptg.find(name)
 
@@ -84,7 +143,13 @@ def set_hidden_parm(node: hou.node, name: str, hidden: bool):
     ptg.replace(name, template)
     node.setParmTemplateGroup(ptg)
 
-def remove_folder(node: hou.node, name: str):
+def remove_folder(node: hou.Node, name: str) -> None:
+    """Removes a folder parm from a node if it exists.
+
+    Args:
+        node: The node.
+        name: The folder parm name.
+    """
     ptg = node.parmTemplateGroup()
     if ptg.find(name) is not None:
         ptg.remove(name)
@@ -92,7 +157,15 @@ def remove_folder(node: hou.node, name: str):
 
 # ----------------------------- Checkbox Creation -----------------------------
 
-def create_pass_checkboxes(node: hou.node):
+def create_pass_checkboxes(node: hou.Node) -> None:
+    """Rebuilds the Specific Passes folder for the submission shot.
+
+    Adds a checked checkbox for each applicable pass, or a label if there are
+    none.
+
+    Args:
+        node: The Farm Submitter node.
+    """
     shot = node.parm("submission_shot").evalAsString().strip()
 
     ptg = node.parmTemplateGroup()
@@ -132,7 +205,14 @@ def create_pass_checkboxes(node: hou.node):
 
     node.setParmTemplateGroup(ptg)
 
-def create_shot_checkboxes(node: hou.node):
+def create_shot_checkboxes(node: hou.Node) -> None:
+    """Rebuilds the Specific Shots folder.
+
+    Adds a checked checkbox for each valid shot, or a label if there are none.
+
+    Args:
+        node: The Farm Submitter node.
+    """
     ptg = node.parmTemplateGroup()
     if ptg.find("specific_shots") is not None:
         ptg.remove("specific_shots")
@@ -168,7 +248,14 @@ def create_shot_checkboxes(node: hou.node):
 
 # ----------------------------- Applicability Node -----------------------------
 
-def refresh_applicability_shot_checkboxes(node: hou.node):
+def refresh_applicability_shot_checkboxes(node: hou.Node) -> None:
+    """Rebuilds an applicability node's Applicable Shots folder.
+
+    Adds an unchecked checkbox for each context shot.
+
+    Args:
+        node: The applicability node.
+    """
     ptg = node.parmTemplateGroup()
     if ptg.find("applicable_shots") is not None:
         ptg.remove("applicable_shots")

@@ -1,5 +1,11 @@
 #! /usr/bin/env hython
 
+"""Renders a shot or asset with the karmaboy template for review.
+
+Copies the karmaboy scene into a new archive folder, updates its template HDA,
+sets the ShotGrid context and renders it on the farm. Run with hython.
+"""
+
 from optparse import OptionParser
 import os
 import re
@@ -17,12 +23,22 @@ except ImportError:
 
 import shotgun_utils
 from houdini_pipeline.hda import ala_context
+from houdini_pipeline.direct_karma_submission import karmaboy_submission
 
 
 KARMABOY_ARCHIVE_ROOT = Path('/mnt/ala/mav/20{0}/sandbox/studio1/karmaboy/archive'.format(shotgun_utils.get_project_code()[-2:]))
 
 
-def main():
+def main() -> None:
+    """Builds and renders the karmaboy scene from the command-line options.
+
+    Prints an error and does nothing unless exactly one of --shot or --asset is
+    given with --step and --task, and --asset with --asset_type. --direct only
+    works for shots.
+
+    Raises:
+        RuntimeError: If a node the template needs is missing.
+    """
     p = OptionParser()
     p.add_option("-s", "--shot", dest='shot', action='store')
     p.add_option("-S", "--step", dest='step', action='store')
@@ -34,7 +50,8 @@ def main():
     p.add_option("-f", "--firstname", dest='firstname', action='store')
     p.add_option("-n", "--lastname", dest='lastname', action='store')
     p.add_option("-o", "--object_version", dest='object_version', action='store')
-    
+    p.add_option("--direct", dest='direct', action='store_true', default=False)
+
     usage = 'karmaboy.py\n\n'
     usage += '-s, --shot, shot_code eg: pl_060\n'
     usage += '-S, --step, pipeline step eg: animation (required)\n'
@@ -45,6 +62,7 @@ def main():
     usage += '-f, --firstname, firstname override: eg: John\n'
     usage += '-n, --lastname, lastname override: eg: Doe\n'
     usage += '-o, --object_version version number for render object: eg: 7 (for animation v007)\n'
+    usage += '--direct, submit a direct Tractor job instead of cooking the TOP network (shots only)\n'
     usage += '\nexample with long args: render shot pl_060 for animation, with a comment: '
     usage += 'karmaboy.py --shot pl_060 --step animation --task animation'
     usage += '--description "qc check of shot"'
@@ -68,6 +86,9 @@ def main():
     if not opts.step or not opts.task:
         print("Error: Missing required arguments (--step and --task).")
         return
+    if opts.direct and opts.asset:
+        print("Error: --direct only supports shots for now.")
+        return
 
     is_asset = bool(opts.asset)
 
@@ -82,7 +103,7 @@ def main():
     if opts.asset:
         source = Path('/mnt/ala/mav/20{0}/sandbox/studio1/karmaboy/karmaboy_modelling_nolookfile.hipnc'.format(project_code[-2:]))
     else:
-        source = Path('/mnt/ala/mav/20{0}/sandbox/studio1/karmaboy/karmaboy_nolookfile.hipnc'.format(project_code[-2:]))
+        source = Path('/mnt/ala/mav/20{0}/sandbox/studio1/karmaboy/karmaboy_animation_nolookfile.hipnc'.format(project_code[-2:]))
     dest = archive_dir / "karmaboy.hipnc"
 
     shutil.copy(source, dest)
@@ -92,32 +113,14 @@ def main():
     hou.hipFile.load(str(dest), suppress_save_prompt=True, ignore_load_warnings=True)
 
     if is_asset:
-        # Updates the HDA by reloading the HDA file and changing the node to the latest version
-        hda_path = "/mnt/ala/mav/2026/jobs/{0}/library/hda_templates/ala_modelling_template.hdanc".format(project_code)
-        hou.hda.reloadFile(hda_path)
-
-        template_node = hou.node("/obj/ala_modelling_template1")
-        if not template_node:
-            raise RuntimeError("Missing node: /obj/ala_modelling_template1")
-
-        latest_definition = template_node.type().namespaceOrder()[0]
-        print("Latest definition: ", latest_definition)
-        template_node = template_node.changeNodeType(latest_definition, keep_network_contents=False)
-
-        template_node.matchCurrentDefinition()
-        template_node.allowEditingOfContents()
-
-        hou.hipFile.save()
-
-        top_net = hou.node('/obj/ala_modelling_template1/topnet1') 
-        scheduler_node = hou.node('/obj/ala_modelling_template1/topnet1/alatractorscheduler1')
-        context_node = hou.node('/obj/ala_modelling_template1/alacontext1')
-        context_wedge_node = hou.node('/obj/ala_modelling_template1/topnet1/contextwedge1')
+        template_node = update_template_node("ala_modelling_template")
     else:
-        top_net = hou.node('/obj/topnet1') 
-        scheduler_node = hou.node('/obj/topnet1/alatractorscheduler1')
-        context_node = hou.node('/obj/alacontext1')
-        context_wedge_node = hou.node('/obj/topnet1/contextwedge1')
+        template_node = update_template_node("ala_animation_template")
+
+    top_net = template_node.node('topnet1')
+    scheduler_node = template_node.node('topnet1/alatractorscheduler1')
+    context_node = template_node.node('alacontext1')
+    context_wedge_node = template_node.node('topnet1/contextwedge1')
 
     required_nodes = {
         "top_net": top_net,
@@ -148,26 +151,29 @@ def main():
     if opts.batch_size: 
         scheduler_node.parm('maxactive').set(int(opts.batch_size))   
 
-    # Update project data
-    ala_context.sg_update_clicked({'node': context_wedge_node})
-    context_wedge_node.dirtyWorkItems(remove_outputs=True)
-    context_wedge_node.cookWorkItems(block=True)
-
-    # Add context of entity
-    if is_asset:
-        context_wedge_node.parm("wildcard").set(opts.asset)
-        ala_context.add_wildcard_clicked({'node': context_wedge_node}, ctx_type = "Asset")
+    if opts.direct:
+        karmaboy_submission.set_shot_context(opts.shot)
     else:
-        context_wedge_node.parm("wildcard").set(opts.shot)
-        ala_context.add_wildcard_clicked({'node': context_wedge_node})
+        # Update project data
+        ala_context.sg_update_clicked({'node': context_wedge_node})
+        context_wedge_node.dirtyWorkItems(remove_outputs=True)
+        context_wedge_node.cookWorkItems(block=True)
 
-    # Generate variables related to context
-    if is_asset:
-        context_node.parm("ctx_menu").set(opts.asset)
-        context_wedge_node.parm("comment0").set(sg_data["description"])
-    else:
-        context_node.parm("ctx_menu").set(opts.shot)
-    ala_context.ctx_refresh_clicked({'node': context_node})
+        # Add context of entity
+        if is_asset:
+            context_wedge_node.parm("wildcard").set(opts.asset)
+            ala_context.add_wildcard_clicked({'node': context_wedge_node}, ctx_type = "Asset")
+        else:
+            context_wedge_node.parm("wildcard").set(opts.shot)
+            ala_context.add_wildcard_clicked({'node': context_wedge_node})
+
+        # Generate variables related to context
+        if is_asset:
+            context_node.parm("ctx_menu").set(opts.asset)
+            context_wedge_node.parm("comment0").set(sg_data["description"])
+        else:
+            context_node.parm("ctx_menu").set(opts.shot)
+        ala_context.ctx_refresh_clicked({'node': context_node})
 
     if is_asset:
         # Set the parameters of the turret node and reload it
@@ -187,13 +193,86 @@ def main():
         submit_node = hou.node('/obj/ala_modelling_template1/topnet1/submit_for_review')
         submit_node.dirtyWorkItems(remove_outputs=True)
         submit_node.cookWorkItems(block=True)
+    elif opts.direct:
+        karmaboy_submission.submit_karmaboy_job(opts.shot)
     else:
         top_net.dirtyWorkItems(remove_outputs=True)
         top_net.cookWorkItems(block=True)
 
-def get_shotgrid_env_data(step_name: str, task_name: str, archive_dir: str, description: str, render_version: str, 
-                          shot_name: Optional[str] = None, asset_name: Optional[str] = None, asset_type: Optional[str] = None, 
-                          first_name: Optional[str] = None, last_name: Optional[str] = None, render_test: Optional[str] = False):
+def get_hda_templates_dir() -> str:
+    """Finds the hda_templates folder on HOUDINI_OTLSCAN_PATH.
+
+    Returns:
+        The hda_templates folder path.
+
+    Raises:
+        RuntimeError: If no hda_templates folder is on the path.
+    """
+    for entry in os.environ.get("HOUDINI_OTLSCAN_PATH", "").split(os.pathsep):
+        if os.path.basename(os.path.normpath(entry)) == "hda_templates" and os.path.isdir(entry):
+            return entry
+    raise RuntimeError("hda_templates not found in HOUDINI_OTLSCAN_PATH")
+
+def update_template_node(template_name: str) -> hou.Node:
+    """Reloads a template HDA and changes its node to the latest version.
+
+    Args:
+        template_name: The template HDA name, e.g. ala_animation_template.
+
+    Returns:
+        The updated template node.
+
+    Raises:
+        RuntimeError: If the template node isn't in the scene.
+    """
+    hda_path = os.path.join(get_hda_templates_dir(), f"{template_name}.hdanc")
+    hou.hda.reloadFile(hda_path)
+
+    node_path = f"/obj/{template_name}1"
+    template_node = hou.node(node_path)
+    if not template_node:
+        raise RuntimeError(f"Missing node: {node_path}")
+
+    latest_definition = template_node.type().namespaceOrder()[0]
+    print("Latest definition: ", latest_definition)
+    template_node = template_node.changeNodeType(latest_definition, keep_network_contents=False)
+
+    template_node.matchCurrentDefinition()
+    template_node.allowEditingOfContents()
+
+    hou.hipFile.save()
+
+    return template_node
+
+def get_shotgrid_env_data(step_name: str, task_name: str, archive_dir: Path, description: Optional[str],
+                          render_version: Optional[str], shot_name: Optional[str] = None,
+                          asset_name: Optional[str] = None, asset_type: Optional[str] = None,
+                          first_name: Optional[str] = None, last_name: Optional[str] = None,
+                          render_test: bool = False) -> dict[str, Union[str, int]]:
+    """Gets the ShotGrid context and creates the next render version folder.
+
+    Args:
+        step_name: The pipeline step.
+        task_name: The task name.
+        archive_dir: The archive folder, used for renders when render_test is
+            set.
+        description: The ShotGrid comment, or None for an automatic one.
+        render_version: The version number to render to, or None for the next
+            one.
+        shot_name: The shot code, for shots.
+        asset_name: The asset name, for assets.
+        asset_type: The asset type, for assets.
+        first_name: The user's first name, or None to use CREWNAME.
+        last_name: The user's last name, or None to use CREWNAME.
+        render_test: Whether to render into the archive folder instead.
+
+    Returns:
+        The context, project, entity, step, task, user name, render path,
+        padded and unpadded render version, and description.
+
+    Raises:
+        RuntimeError: If CREWNAME is invalid or the render version exists.
+    """
     is_asset = bool(asset_name)
 
     tk = shotgun_utils.get_tk()
@@ -293,7 +372,12 @@ def get_shotgrid_env_data(step_name: str, task_name: str, archive_dir: str, desc
         "description": full_description
     }
 
-def create_shotgrid_env_data(sg_data: dict[str, Union[str, int]]):
+def create_shotgrid_env_data(sg_data: dict[str, Union[str, int]]) -> None:
+    """Sets the SG_ environment variables and context options of the scene.
+
+    Args:
+        sg_data: The data from get_shotgrid_env_data.
+    """
     hou.putenv("SG_CONTEXT", sg_data["context"])
     hou.putenv("SG_SEQUENCE", sg_data["sequence"])
     hou.putenv("SG_TASK", sg_data["task"])
@@ -314,7 +398,8 @@ def create_shotgrid_env_data(sg_data: dict[str, Union[str, int]]):
     hou.setContextOption("RENDER_PATH", sg_data["render_path"])
     hou.setContextOption("RENDER_VERSION", sg_data["render_version"])
 
-def set_correct_modelling_template_paths():
+def set_correct_modelling_template_paths() -> None:
+    """Points the modelling template's outputs at the render version folder."""
     copnet = hou.node("/obj/ala_modelling_template1/topnet1/copnet1")
 
     for pass_type in ["ao", "grey", "uv", "wireframe"]:

@@ -1,3 +1,8 @@
+"""Farm task that publishes a rendered pass to ShotGrid.
+
+Run with hython as a lighting job's publish task.
+"""
+
 from optparse import OptionParser
 import os
 import sys
@@ -13,7 +18,12 @@ import shotgun_utils
 import houdini_pipeline.shotgun as hpshotgun
 
 
-def main():
+def main() -> None:
+    """Publishes a pass and its lightgroup splits from the command line.
+
+    Raises:
+        Exception: If a publish fails.
+    """
     p = OptionParser()
     p.add_option("-s", "--submissionshot", dest='submission_shot', action='store')
     p.add_option("-p", "--passtype", dest='pass_type', action='store')

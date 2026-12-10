@@ -1,10 +1,9 @@
-"""
-increment_version.py  --  RV package mode: ALA Increment Version
+"""RV package mode that steps sources up or down a version.
 
-Adds under an ALA Tools menu, four different increment options. For sourced files 
-whose name has [_.]v{03d}[_.] (shot.v003.mov, shot_v003.####.exr, shot_v003.1001.exr) 
-the source is repointed to the next valid version. Sourced files can be incremented
-all at once or only the current one and also either incremented up or down
+Adds four options under the ALA Tools menu. Sources whose file name has
+[_.]v###[_.], like shot.v003.mov or shot_v003.####.exr, are repointed to the
+next version up or down that has files. Either the current source or all
+sources can be stepped.
 """
 
 import os
@@ -18,6 +17,14 @@ _VERSION_RE = re.compile(r"^v(\d+)$")
 
 
 def increment_frame_version(increment_negative: bool = False, increment_all: bool = False) -> None:
+    """Steps the current source, or all sources, one version up or down.
+
+    Shows how many sources changed.
+
+    Args:
+        increment_negative: Whether to step down instead of up.
+        increment_all: Whether to step every source instead of the current one.
+    """
     updated_nodes = 0
 
     if increment_all:
@@ -43,6 +50,15 @@ def increment_frame_version(increment_negative: bool = False, increment_all: boo
     extra_commands.displayFeedback(msg, 3.0)
 
 def increment_source_node(node: str, increment_negative: bool) -> int:
+    """Steps a source node one version up or down.
+
+    Args:
+        node: The RVFileSource node.
+        increment_negative: Whether to step down instead of up.
+
+    Returns:
+        1 if the source changed, otherwise 0.
+    """
     current_files = commands.getStringProperty(node + ".media.movie")[0]
     additional_media = list(commands.getStringProperty(node + ".media.movie"))[1:]
 
@@ -60,6 +76,17 @@ def increment_source_node(node: str, increment_negative: bool) -> int:
     return 1
 
 def get_next_version_path(current_files: str, increment_negative: bool) -> Optional[str]:
+    """Gets a source's path under the next version up or down.
+
+    Versions without files are skipped.
+
+    Args:
+        current_files: The source's media path.
+        increment_negative: Whether to look down instead of up.
+
+    Returns:
+        The new path, or None if there is no next version with files.
+    """
     current_files = os.path.abspath(current_files)
 
     current_dir = os.path.dirname(current_files)
@@ -137,7 +164,9 @@ def get_next_version_path(current_files: str, increment_negative: bool) -> Optio
         return None
 
 class IncrementVersionsMode(rvtypes.MinorMode):
-    def __init__(self):
+    """RV mode that adds the increment version options to ALA Tools."""
+    def __init__(self) -> None:
+        """Registers the mode and its menu items."""
         rvtypes.MinorMode.__init__(self)
         self.init(
             "increment-frame-version",
@@ -153,18 +182,43 @@ class IncrementVersionsMode(rvtypes.MinorMode):
             ]
         )
 
-    def increment_up(self, event):
+    def increment_up(self, event: object) -> None:
+        """Steps the current source up one version.
+
+        Args:
+            event: The menu event.
+        """
         increment_frame_version(increment_negative=False, increment_all=False)
 
-    def increment_up_all(self, event):
+    def increment_up_all(self, event: object) -> None:
+        """Steps all sources up one version.
+
+        Args:
+            event: The menu event.
+        """
         increment_frame_version(increment_negative=False, increment_all=True)
 
-    def increment_down(self, event):
+    def increment_down(self, event: object) -> None:
+        """Steps the current source down one version.
+
+        Args:
+            event: The menu event.
+        """
         increment_frame_version(increment_negative=True, increment_all=False)
 
-    def increment_down_all(self, event):
+    def increment_down_all(self, event: object) -> None:
+        """Steps all sources down one version.
+
+        Args:
+            event: The menu event.
+        """
         increment_frame_version(increment_negative=True, increment_all=True)
 
 
-def createMode():
+def createMode() -> IncrementVersionsMode:
+    """Creates the mode for RV to load.
+
+    Returns:
+        The mode.
+    """
     return IncrementVersionsMode()

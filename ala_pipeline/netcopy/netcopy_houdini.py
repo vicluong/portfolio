@@ -1,3 +1,5 @@
+"""NetCopy implementation for Houdini."""
+
 from pathlib import Path
 import datetime
 
@@ -12,7 +14,19 @@ from pipeline_utils.netcopy_abstract import NetCopy
 
 
 class HoudiniNetCopy(NetCopy):
+    """NetCopy for Houdini, storing copies as .cpio files."""
     def export_selection(self, export_name: str, storage_path: Path) -> bool:
+        """Saves the selected nodes to a .cpio netcopy.
+
+        The nodes must share a parent.
+
+        Args:
+            export_name: The name of the copy.
+            storage_path: The netcopy folder.
+
+        Returns:
+            True if the export succeeded.
+        """
         selected = hou.selectedNodes()
         print(f"Selected nodes: {[n.name() for n in selected]}")
 
@@ -43,6 +57,16 @@ class HoudiniNetCopy(NetCopy):
         return True
 
     def import_copy(self, import_path: Path) -> bool:
+        """Loads a netcopy into the network editor's current network.
+
+        If loading fails it is undone, and any items left behind are selected.
+
+        Args:
+            import_path: The netcopy file.
+
+        Returns:
+            True if the import succeeded.
+        """
         pane = hou.ui.paneTabOfType(hou.paneTabType.NetworkEditor)
 
         if pane is not None:
@@ -98,6 +122,14 @@ class HoudiniNetCopy(NetCopy):
             return False
 
     def get_all_copies(self, storage_path: Path) -> dict[Path, str]:
+        """Gets the .cpio netcopies.
+
+        Args:
+            storage_path: The netcopy folder.
+
+        Returns:
+            Each copy's path mapped to its modified time, newest first.
+        """
         file_exts = ["*.cpio"]
 
         copies = []
@@ -120,4 +152,9 @@ class HoudiniNetCopy(NetCopy):
         return copies_and_times
 
     def get_main_window(self) -> QtWidgets.QWidget:
+        """Gets Houdini's main window.
+
+        Returns:
+            The main window.
+        """
         return hou.qt.mainWindow()

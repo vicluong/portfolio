@@ -1,3 +1,10 @@
+"""Nuke panel that copies a comp script to another shot.
+
+The script is saved as the next comp version of the selected shot and the
+session switches to it, with lighting and plate Read nodes, cameras and the
+frame range repointed to that shot.
+"""
+
 import os
 import re
 import glob
@@ -31,7 +38,14 @@ PLATE_EXR_DIR = "exr"                                     # under review/<versio
 
 
 def _rx(*parts: str) -> str:
-    """Join literal path parts into an escaped regex fragment."""
+    """Joins literal path parts into an escaped regex fragment.
+
+    Args:
+        *parts: The path parts to join.
+
+    Returns:
+        The escaped regex fragment.
+    """
     return re.escape("/".join(parts))
 
 
@@ -47,13 +61,20 @@ FRAME_FILE_RE = re.compile(r'^(?P<head>[^.].*)\.(?P<frame>\d+)\.(?P<ext>[A-Za-z0
 
 
 class JumperUI(QtWidgets.QWidget):
+    """Panel for copying the current comp script to another shot."""
     def __init__(self, parent: Optional[QtWidgets.QWidget] = None) -> None:
+        """Builds the UI and populates the shot tree.
+
+        Args:
+            parent: The parent widget, if any.
+        """
         super().__init__(parent)
         self.tk = shotgun_utils.get_tk()
         self.makeUI()
         self.populateShots()
 
     def makeUI(self) -> None:
+        """Creates the source label, note, shot tree and button."""
         layout = QtWidgets.QVBoxLayout(self)
 
         self.sourceLabel = QtWidgets.QLabel()
@@ -76,13 +97,20 @@ class JumperUI(QtWidgets.QWidget):
         layout.addWidget(self.copyButton)
 
     def updateSourceLabel(self) -> None:
+        """Shows the current shot as the source."""
         self.sourceLabel.setText(f"<b>Source:</b> {compHelpers.current_shot()}")
 
     def populateShots(self) -> None:
+        """Fills the shot tree with sequences and shots."""
         compHelpers.build_shot_tree(self.shotTree, self.tk, False)
 
     def selectedShotSeq(self) -> Optional[tuple[str, str]]:
-        """Return (shot, sequence) for the selected shot item, or None."""
+        """Gets the shot and sequence of the selected shot item.
+
+        Returns:
+            The (shot, sequence) of the selected item, or None if no shot is
+            selected.
+        """
         items = [item for item in self.shotTree.selectedItems() if item.parent()]
         if not items:
             return None
@@ -91,6 +119,11 @@ class JumperUI(QtWidgets.QWidget):
         return item.text(0), sequence
 
     def onCopy(self) -> None:
+        """Copies this script to the selected shot after confirmation.
+
+        Shows a message if no shot is selected or the copy fails, saying
+        whether the session was already saved to the target file.
+        """
         selection = self.selectedShotSeq()
         if not selection:
             nuke.message("Select a shot to copy to.")
@@ -124,6 +157,10 @@ class JumperUI(QtWidgets.QWidget):
             self.updateSourceLabel()
 
 def compJumper() -> None:
+    """Opens the Comp Jumper panel in the Properties pane.
+
+    Does nothing if the session has no shot context.
+    """
     if not compHelpers.has_shot_context("Comp Jumper"):
         return
 
@@ -132,6 +169,18 @@ def compJumper() -> None:
     panels.registerWidgetAsPanel('nuke.JumperUI', 'Jumper', 'ala.Jumper', True).addToPane(pane)
 
 def get_next_file(tk: sgtk.Sgtk, shot: str, sequence: str) -> str:
+    """Gets the next comp WIP build path for a shot.
+
+    Creates the path's folder if it doesn't exist.
+
+    Args:
+        tk: The Toolkit instance.
+        shot: The shot code.
+        sequence: The sequence code.
+
+    Returns:
+        The path of the next comp build version.
+    """
     first_name = os.getenv('CREWNAME').split(".")[0]
     last_name = os.getenv('CREWNAME').split(".")[1]
 
@@ -154,6 +203,14 @@ def get_next_file(tk: sgtk.Sgtk, shot: str, sequence: str) -> str:
     return file_path
 
 def get_latest_version_num(sequence_path: str) -> int:
+    """Finds the highest comp build version under a WIP root.
+
+    Args:
+        sequence_path: The shot task's WIP root folder.
+
+    Returns:
+        The highest version number, or 0 if there are no builds.
+    """
     pattern = os.path.join(
         sequence_path,
         "*",
@@ -169,9 +226,32 @@ def get_latest_version_num(sequence_path: str) -> int:
     return get_version_num(latest_file) if latest_file else 0
 
 def get_version_num(path: str) -> int:
+    """Gets the version number from a .v###.nk path.
+
+    Args:
+        path: The Nuke script path.
+
+    Returns:
+        The version number.
+    """
     return int(re.search(r'\.v(\d+)\.nk$', path).group(1))
 
 def copy_comp_to_shot(tk: sgtk.Sgtk, next_wip_path: str, source_shot: str, target_shot: str) -> None:
+    """Saves the session as the target shot's next version and repoints it.
+
+    Sets the root frame range, Read nodes and cameras for the target shot,
+    saves again and shows a summary of what changed.
+
+    Args:
+        tk: The Toolkit instance.
+        next_wip_path: The path to save the session to.
+        source_shot: The shot the session is currently on.
+        target_shot: The shot to copy to.
+
+    Raises:
+        ValueError: If the shot folders can't be resolved or are the same. This
+            happens before anything is saved.
+    """
     # Resolve both shot folders up front so nothing depends on the engine's
     # context switch during Save As, and fail before touching the session.
     source_ctx = sgtk.platform.current_engine().context
@@ -225,6 +305,20 @@ def copy_comp_to_shot(tk: sgtk.Sgtk, next_wip_path: str, source_shot: str, targe
     nuke.message(summary)
 
 def resolve_target_shot_path(tk: sgtk.Sgtk, next_wip_path: str, target_shot: str) -> str:
+    """Gets the target shot's folder on disk.
+
+    Args:
+        tk: The Toolkit instance.
+        next_wip_path: The target shot's next comp build path.
+        target_shot: The target shot code.
+
+    Returns:
+        The first folder on disk for the target shot.
+
+    Raises:
+        ValueError: If next_wip_path doesn't resolve to target_shot or the shot
+            has no folder on disk.
+    """
     ctx = tk.context_from_path(next_wip_path)
     entity = ctx.entity
     if not entity or entity.get('type') != 'Shot':
@@ -237,6 +331,15 @@ def resolve_target_shot_path(tk: sgtk.Sgtk, next_wip_path: str, target_shot: str
     return locations[0]
 
 def set_root_frame_range(shot: str) -> bool:
+    """Sets and locks the root frame range to a shot's head in and tail out.
+
+    Args:
+        shot: The shot code.
+
+    Returns:
+        True if the range was set, False if head in or tail out is missing in
+        ShotGrid.
+    """
     tk = shotgun_utils.get_tk()
     sg_shot = tk.shotgun.find_one(
         'Shot',
@@ -253,6 +356,20 @@ def set_root_frame_range(shot: str) -> bool:
     return True
 
 def repoint_read_nodes(source_shot_path: str, target_shot_path: str) -> tuple[int, list[str], int]:
+    """Repoints context-related Read nodes to the target shot's renders.
+
+    Lighting pass and plate Read nodes under the source shot folder are pointed
+    at the latest matching render in the target shot. Read nodes with no match
+    are disabled.
+
+    Args:
+        source_shot_path: The source shot's folder.
+        target_shot_path: The target shot's folder.
+
+    Returns:
+        The number repointed, the relative paths that failed and the number of
+        context-related Read nodes.
+    """
     successes = 0
     failed_sequences = []
     total = 0
@@ -298,6 +415,16 @@ def repoint_read_nodes(source_shot_path: str, target_shot_path: str) -> tuple[in
     return (successes, failed_sequences, total)
 
 def find_latest_pass_dir(shot_path: str, pass_name: str) -> Optional[str]:
+    """Finds the latest lighting render folder for a pass.
+
+    Args:
+        shot_path: The shot's folder.
+        pass_name: The lighting pass name.
+
+    Returns:
+        The primary exr folder of the latest render version that has files for
+        the pass, or None.
+    """
     renders_dir = Path(shot_path).joinpath(*LIGHT_RENDERS_PARTS)
     if not renders_dir.is_dir():
         return None
@@ -308,6 +435,15 @@ def find_latest_pass_dir(shot_path: str, pass_name: str) -> Optional[str]:
     return None
 
 def find_latest_plate_dir(shot_path: str, plate_folder: str) -> Optional[str]:
+    """Finds the latest review folder for a plate.
+
+    Args:
+        shot_path: The shot's folder.
+        plate_folder: The plate's folder under the comp department.
+
+    Returns:
+        The exr folder of the latest review version, or None.
+    """
     review_dir = Path(shot_path).joinpath(*COMP_DEPT_PARTS, plate_folder, PLATE_REVIEW_DIR)
     if not review_dir.is_dir():
         return None
@@ -318,9 +454,15 @@ def find_latest_plate_dir(shot_path: str, plate_folder: str) -> Optional[str]:
     return None
 
 def create_seq_path(target_dir: str) -> Optional[str]:
-    '''
-    Create a nuke image sequence path with proper padding count
-    '''
+    """Creates a Nuke image sequence path with the right frame padding.
+
+    Args:
+        target_dir: The folder of frames.
+
+    Returns:
+        The path of the first frame file found, with its frame number replaced
+        by #'s, or None if there are no frame files.
+    """
     for filename in os.listdir(target_dir):
         match = FRAME_FILE_RE.match(filename)
         if not match:
@@ -341,6 +483,17 @@ def create_seq_path(target_dir: str) -> Optional[str]:
 
 
 def populate_read_node(image_sequence_path: str, read_node: nuke.Node) -> Optional[nuke.Node]:
+    """Points a Read node at an image sequence.
+
+    The frame range is set from the frames on disk.
+
+    Args:
+        image_sequence_path: The sequence path, with #'s for the frame number.
+        read_node: The Read node.
+
+    Returns:
+        The Read node, or None if the sequence's folder has no frames.
+    """
     imageSequenceFolder = os.path.split(image_sequence_path)[0]
     frame_matches = [
         FRAME_FILE_RE.match(f)
@@ -371,6 +524,17 @@ def populate_read_node(image_sequence_path: str, read_node: nuke.Node) -> Option
     return read_node
 
 def repoint_cameras(source_shot: str, target_shot: str) -> tuple[int, list[str]]:
+    """Repoints file-based camera nodes to the target shot's latest camera.
+
+    USD cameras also have their prim path set to the target shot's camera.
+
+    Args:
+        source_shot: The shot the cameras currently point at.
+        target_shot: The shot to repoint them to.
+
+    Returns:
+        The number repointed and the names of the cameras that failed.
+    """
     successes = 0
     failed_cameras = []
 
@@ -417,6 +581,15 @@ def repoint_cameras(source_shot: str, target_shot: str) -> tuple[int, list[str]]
     return (successes, failed_cameras)
 
 def find_camera_template(camera_node: nuke.Node, shot: str) -> Optional[str]:
+    """Gets the camera template name for a camera node.
+
+    Args:
+        camera_node: The camera node.
+        shot: The shot code.
+
+    Returns:
+        The template name, or None if it can't be found.
+    """
     tk = shotgun_utils.get_tk()
 
     template = compHelpers.get_camera_template(camera_node, tk, shot)

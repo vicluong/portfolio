@@ -1,7 +1,4 @@
-"""
-shot_importer_mode.py  --  RV package mode: ALA Shot importer
-
-Adds the Shot Importer tool under an ALA Tools menu.
+"""RV package mode that adds the ALA Shot Importer to ALA Tools.
 
 RV loads this mode at startup, before its tk-rv bootstrap swaps in the final
 Toolkit core. The mode therefore must not import sgtk, shotgun_utils or the
@@ -21,10 +18,13 @@ PAYLOAD_MODULE = "shot_importer"
 
 
 def _engine_running() -> bool:
-    """True when a Toolkit engine is already up, e.g. this mode loaded late.
+    """Checks whether a Toolkit engine is already running.
 
-    Looks the module up in sys.modules rather than importing it, so it never
-    triggers an early `import sgtk`.
+    For example when this mode loaded late. Looks the module up in sys.modules
+    rather than importing it, so it never triggers an early `import sgtk`.
+
+    Returns:
+        True if an engine is running.
     """
     sgtk = sys.modules.get("sgtk")
     if sgtk is None:
@@ -36,7 +36,9 @@ def _engine_running() -> bool:
 
 
 class ShotImporterMode(rvtypes.MinorMode):
+    """RV mode that loads the Shot Importer once Toolkit has bootstrapped."""
     def __init__(self) -> None:
+        """Registers the mode, its bootstrap event and its menu item."""
         rvtypes.MinorMode.__init__(self)
         self._payload: Optional[ModuleType] = None
         self.init(
@@ -53,15 +55,34 @@ class ShotImporterMode(rvtypes.MinorMode):
         )
 
     def _load_payload(self) -> Optional[ModuleType]:
+        """Imports the shot_importer payload once an engine is running.
+
+        Returns:
+            The payload module, or None if no engine is running yet.
+        """
         if self._payload is None and _engine_running():
             self._payload = importlib.import_module(PAYLOAD_MODULE)
         return self._payload
 
     def _on_bootstrapped(self, event: object) -> None:
+        """Loads the payload when RV's Toolkit bootstrap finishes.
+
+        The event is passed on to other modes.
+
+        Args:
+            event: The bootstrap event.
+        """
         event.reject()  # let sgtk_bootstrap and other modes see the event too
         self._load_payload()
 
     def shot_importer(self, event: object) -> None:
+        """Shows the Shot Importer dialog.
+
+        Shows a message instead if ShotGrid is still initialising.
+
+        Args:
+            event: The menu event.
+        """
         payload = self._load_payload()
         if payload is None:
             extra_commands.displayFeedback("ShotGrid is still initialising, try again shortly.", 3.0)
@@ -70,4 +91,9 @@ class ShotImporterMode(rvtypes.MinorMode):
 
 
 def createMode() -> ShotImporterMode:
+    """Creates the mode for RV to load.
+
+    Returns:
+        The mode.
+    """
     return ShotImporterMode()

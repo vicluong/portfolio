@@ -1,3 +1,10 @@
+"""Submits lighting renders to the farm from the Farm Submitter node.
+
+For each selected shot, saves and publishes a new lighting version, then spools
+a Tractor job that renders each pass frame by frame with karma_render_frame.sh,
+publishes each pass and optionally runs review jobs.
+"""
+
 import os
 import sys
 import subprocess
@@ -21,18 +28,31 @@ HOUDINI_PYTHON_PATH = "$REZ_HOUDINI_PIPELINE_ROOT/python/houdini_pipeline/direct
 
 # ------------------------------------ Main ------------------------------------
 
-def submit_lighting_job():
-    samples_per_pixel = hou.node("/obj/lopnet1/bty").parm("samplesperpixel").eval()
-    if hou.node("/obj/lopnet1/bty").parm("samplesperpixel").eval() >= 100:
-        if not hou.ui.displayConfirmation(f"Bty Pixel Samples is set to {samples_per_pixel}.\n\nAre you sure you want to submit this job?", 
-                                      title="Confirm Submit"):
-            return
+def submit_lighting_job() -> None:
+    """Submits a lighting job for each shot selected on the Farm Submitter.
+
+    Asks for confirmation if bty samples are 100 or more. Afterwards reloads
+    the original shot's file, or its new version if it was submitted, and
+    refreshes the context.
+    """
+    bty = hou.node("/obj/lopnet1/bty")
+    if bty is not None:
+        samples = bty.parm("samplesperpixel").eval()
+
+        if samples >= 100:
+            if not hou.ui.displayConfirmation(
+                f"Bty Pixel Samples is set to {samples}.\n\n"
+                "Are you sure you want to submit this job?",
+                title="Confirm Submit",
+            ):
+                return
 
     hou.hipFile.save()
 
     submitter_node = hou.node("/obj/lopnet1/Farm_Submitter")
 
     original_hip_file = hou.hipFile.path()
+    orig_shot = hou.getenv("SG_SHOT")
 
     if submitter_node.parm("multi_shot").eval() == True:
         valid_shots = fsh.get_valid_shots()
@@ -47,15 +67,20 @@ def submit_lighting_job():
     else:
         shots = [submitter_node.parm("submission_shot").evalAsString()]
 
+    if not shots:
+        hou.ui.displayMessage("No shots selected.", severity=hou.severityType.Warning)
+        return
+
     draft_deletion = bool(submitter_node.parm("draft_deletion").eval())
     comment = submitter_node.parm("comment").evalAsString()
 
     job_version = int(hou.getenv("SG_VERSION"))
 
+    loaded_file = original_hip_file
+
     try:
         for submission_shot in shots:
-        
-            save_latest_context_version(submission_shot)
+            latest_shot_path = save_latest_context_version(submission_shot)
 
             submitter_node = hou.node("/obj/lopnet1/Farm_Submitter")
             submitter_node.parm("submission_shot").set(submission_shot)
@@ -77,8 +102,12 @@ def submit_lighting_job():
             build_job(submission_shot, pass_types, wip_folder, source_version, env_vars, 
                       framelist, framerange, comment, draft_deletion, job_version)
 
+            # Loads the latest file of the master shot rather than the original one
+            if submission_shot == orig_shot:
+                loaded_file = latest_shot_path
+
     finally:
-        hou.hipFile.load(original_hip_file, suppress_save_prompt=True, ignore_load_warnings=True)
+        hou.hipFile.load(loaded_file, suppress_save_prompt=True, ignore_load_warnings=True)
 
         context_node = hou.node("/obj/alacontext1")
         original_ctx = context_node.parm("ctx_menu").evalAsString()
@@ -90,7 +119,15 @@ def submit_lighting_job():
 
 # --------------------------------- Versioning ---------------------------------
 
-def save_latest_context_version(submission_shot: str) -> None:
+def save_latest_context_version(submission_shot: str) -> str:
+    """Saves the hip file as the next lighting WIP version of a shot.
+
+    Args:
+        submission_shot: The shot code.
+
+    Returns:
+        The path of the saved hip file.
+    """
     tk = shotgun_utils.get_tk()
     root_template = "wip_shot_task_root"
     root_template_path = tk.templates[root_template]
@@ -116,7 +153,17 @@ def save_latest_context_version(submission_shot: str) -> None:
 
     hou.hipFile.save(file_name=file_path)
 
-def get_latest_lighting_version(sequence_path):
+    return file_path
+
+def get_latest_lighting_version(sequence_path: str) -> int:
+    """Finds the highest lighting build version under a WIP root.
+
+    Args:
+        sequence_path: The shot task's WIP root folder.
+
+    Returns:
+        The highest version number, or 0 if there are no builds.
+    """
     files = [
         str(p)
         for p in Path(sequence_path).glob("*/houdini/build/*_light_lighting.v*.*")
@@ -127,7 +174,15 @@ def get_latest_lighting_version(sequence_path):
 
     return get_version_num(latest_file) if latest_file else 0
 
-def get_version_num(path):
+def get_version_num(path: str) -> int:
+    """Gets the version number from a .v###.hip or .v###.hipnc path.
+
+    Args:
+        path: The hip file path.
+
+    Returns:
+        The version number.
+    """
     return int(re.search(r'\.v(\d+)\.hip(?:nc)?$', path).group(1))
 
 # --------------------------------- Versioning ---------------------------------
@@ -135,6 +190,20 @@ def get_version_num(path):
 # ----------------- Filtering by submission and applicability ------------------
 
 def filter_submission_and_applicability(submission_shot: str) -> Optional[list[str]]:
+    """Switches the context to a shot and gets its passes to submit.
+
+    In multi-shot mode every applicable pass is submitted, otherwise only the
+    checked ones.
+
+    Args:
+        submission_shot: The shot code.
+
+    Returns:
+        The pass names to submit.
+
+    Raises:
+        ValueError: If the shot has no applicable or checked passes.
+    """
     parent_node = hou.node("/obj/lopnet1")
 
     # Change context to submission shot
@@ -161,18 +230,39 @@ def filter_submission_and_applicability(submission_shot: str) -> Optional[list[s
         checked_pass_types = valid_pass_types
     else:
         for pass_type in valid_pass_types:
-                parm = submitter_node.parm(f"{pass_type}_checkbox")
-                if parm is not None and parm.eval():
-                    checked_pass_types.append(pass_type)
+            parm = submitter_node.parm(f"{pass_type}_checkbox")
+            if parm is not None and parm.eval():
+                checked_pass_types.append(pass_type)
+
+    if not checked_pass_types:
+        raise ValueError("No passes selected for submission.")
 
     return checked_pass_types
 
-def get_valid_pass(applicability_node: hou.node, submission_shot:str) -> str:
+def get_valid_pass(applicability_node: hou.Node, submission_shot:str) -> str:
+    """Gets an applicability node's pass if it applies to a shot.
+
+    Args:
+        applicability_node: The applicability_<pass> node.
+        submission_shot: The shot code.
+
+    Returns:
+        The pass name, or None if the node doesn't apply to the shot.
+    """
     if fsh.is_shot_applicable(applicability_node, submission_shot):
         return applicability_node.name().split("_", 1)[1]
     return None
 
 def turret_cache_gen_cook(submission_shot: str) -> dict:
+    """Generates a Turret USD cache for a shot's latest published description.
+
+    Args:
+        submission_shot: The shot code.
+
+    Returns:
+        The env vars the farm job needs to use the cache, or an empty dict if
+        the shot has no publishes.
+    """
     shot = submission_shot
     seq = submission_shot.split("_")[0]
     context = shot
@@ -266,6 +356,18 @@ def turret_cache_gen_cook(submission_shot: str) -> dict:
 # ----------- Creating jobs for rendering, publishing and reviewing ------------
 
 def publish_hip(submission_shot: str, comment: str) -> int:
+    """Publishes the current hip file to ShotGrid for a shot.
+
+    Args:
+        submission_shot: The shot code.
+        comment: The publish comment.
+
+    Returns:
+        The published version number.
+
+    Raises:
+        Exception: If the publish fails.
+    """
     context_type = "Shot"
     asset = ""
     project = shotgun_utils.get_project_code()
@@ -287,6 +389,13 @@ def publish_hip(submission_shot: str, comment: str) -> int:
     return source_version
 
 def get_frames() -> tuple[list[int], list[int]]:
+    """Gets the frames to render from the Farm Submitter's frame setting.
+
+    Returns:
+        A (framelist, framerange) pair. For First Middle Last, framelist holds
+        the frames and framerange is None. Otherwise framerange is [start, end,
+        step] and framelist is None.
+    """
     farm_submitter_node = hou.node("/obj/lopnet1/Farm_Submitter")
     frames_type = farm_submitter_node.parm("shotrange").evalAsString()
     shot_start = int(hou.text.expandString("`@SHOTSTART`"))
@@ -317,6 +426,21 @@ def get_frames() -> tuple[list[int], list[int]]:
 def build_job(submission_shot: str, pass_types: Optional[list[str]], wip_folder: str, 
               source_version: int, env_vars: dict[str, str], framelist: Optional[list[int]], 
               framerange: Optional[list[int]], comment: str, draft_deletion: bool, job_version: int) -> None:
+    """Builds and spools the Tractor job for a shot.
+
+    Args:
+        submission_shot: The shot code.
+        pass_types: The passes to render.
+        wip_folder: The folder the passes render to.
+        source_version: The published hip version.
+        env_vars: Extra env vars for the job.
+        framelist: The frames to render, or None to use framerange.
+        framerange: The [start, end, step] to render, or None to use framelist.
+        comment: The job and publish comment.
+        draft_deletion: Whether to mark the publishes for draft deletion in
+            ShotGrid.
+        job_version: The hip version shown in the job title.
+    """
     job = create_job(env_vars, submission_shot, job_version, comment, framelist, framerange)
 
     create_passes_task(job, submission_shot, pass_types, wip_folder, source_version, 
@@ -327,6 +451,21 @@ def build_job(submission_shot: str, pass_types: Optional[list[str]], wip_folder:
 
 def create_job(env_vars: dict[str, str], submission_shot: str, job_version: int, 
                comment: str, framelist: Optional[list[int]], framerange: Optional[list[int]]) -> author.Job:
+    """Creates the Tractor job with the scheduler node's settings.
+
+    Uses the rush tier for fewer than 10 frames, otherwise the default tier.
+
+    Args:
+        env_vars: Extra env vars for the job.
+        submission_shot: The shot code.
+        job_version: The hip version shown in the job title.
+        comment: The job and publish comment.
+        framelist: The frames to render, or None to use framerange.
+        framerange: The [start, end, step] to render, or None to use framelist.
+
+    Returns:
+        The job.
+    """
     user = hou.getenv("SG_USER")
     scheduler = hou.node("/obj/topnet1/alatractorscheduler1")
 
@@ -366,6 +505,23 @@ def create_job(env_vars: dict[str, str], submission_shot: str, job_version: int,
 def create_passes_task(job: str, submission_shot: str, pass_types: Optional[list[str]], 
                        wip_folder: str, source_version: int, framelist: Optional[list[int]], 
                        framerange: Optional[list[int]], comment: str, draft_deletion: bool) -> None:
+    """Adds the render, publish and review tasks to the job.
+
+    Each pass gets a task per frame and a publish task that waits on them.
+    Review tasks wait on every publish task.
+
+    Args:
+        job: The Tractor job.
+        submission_shot: The shot code.
+        pass_types: The passes to render.
+        wip_folder: The folder the passes render to.
+        source_version: The published hip version.
+        framelist: The frames to render, or None to use framerange.
+        framerange: The [start, end, step] to render, or None to use framelist.
+        comment: The job and publish comment.
+        draft_deletion: Whether to mark the publishes for draft deletion in
+            ShotGrid.
+    """
     if framelist:
         frames = framelist
     else:
@@ -393,6 +549,19 @@ def create_passes_task(job: str, submission_shot: str, pass_types: Optional[list
 
 def create_frame_tasks(submission_shot: str, pass_type: str, 
                                 wip_folder: str, frames: list[str]) -> list[author.Task]:
+    """Creates a render task per frame for a pass.
+
+    Each task runs karma_render_frame.sh.
+
+    Args:
+        submission_shot: The shot code.
+        pass_type: The pass name.
+        wip_folder: The folder the passes render to.
+        frames: The frames to render.
+
+    Returns:
+        The tasks.
+    """
     frame_tasks = []
 
     for frame in frames:
@@ -424,6 +593,22 @@ def create_frame_tasks(submission_shot: str, pass_type: str,
 def create_publish_task(submission_shot: str, pass_type: str, source_version: int, 
                         wip_folder: str, framelist: Optional[list[int]], framerange: Optional[list[int]], 
                         comment: str, draft_deletion: bool) -> author.Task:
+    """Creates a task that publishes a pass with publish_pass.py.
+
+    Args:
+        submission_shot: The shot code.
+        pass_type: The pass name.
+        source_version: The published hip version.
+        wip_folder: The folder the passes render to.
+        framelist: The frames to render, or None to use framerange.
+        framerange: The [start, end, step] to render, or None to use framelist.
+        comment: The job and publish comment.
+        draft_deletion: Whether to mark the publishes for draft deletion in
+            ShotGrid.
+
+    Returns:
+        The task.
+    """
     hipfile = hou.hipFile.name()
     publish_pass_path = f"{HOUDINI_PYTHON_PATH}/publish_pass.py"
 
@@ -455,6 +640,16 @@ def create_publish_task(submission_shot: str, pass_type: str, source_version: in
     return publish_pass_task
 
 def create_review_tasks(submission_shot: str) -> Optional[list[author.Task]]:
+    """Creates the review tasks enabled on the Farm Submitter.
+
+    These are the lighting diagnostic and bash comp tasks.
+
+    Args:
+        submission_shot: The shot code.
+
+    Returns:
+        The tasks, which may be empty.
+    """
     diagnostic = hou.node("/obj/lopnet1/Farm_Submitter").parm("review").eval()
     bash_comp = hou.node("/obj/lopnet1/Farm_Submitter").parm("bash_comp").eval()
 
@@ -511,6 +706,18 @@ def create_review_tasks(submission_shot: str) -> Optional[list[author.Task]]:
 
 def add_command_attributes(command: author.Command, least_slots: int = 0, 
                            most_slots: int = 0, tags: bool = True) -> author.Command:
+    """Applies the scheduler node's settings to a command.
+
+    Args:
+        command: The Tractor command.
+        least_slots: The minimum slots, or 0 to use the scheduler's.
+        most_slots: The maximum slots, or 0 to use the scheduler's. Only used
+            if the scheduler limits slots.
+        tags: Whether to set the scheduler's limit tags and service keys.
+
+    Returns:
+        The command.
+    """
     scheduler = hou.node("/obj/topnet1/alatractorscheduler1")
 
     if least_slots > 0:

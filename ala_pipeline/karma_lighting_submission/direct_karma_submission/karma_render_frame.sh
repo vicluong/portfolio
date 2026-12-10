@@ -1,4 +1,11 @@
 #!/usr/bin/env bash
+#
+# Renders one Karma frame as a Tractor task.
+#
+# Exports the LOP node's stage at FRAME to a local USD with
+# create_usd_stage.py, renders it with husk and moves the result to
+# OUTPUT_EXR. Does nothing if OUTPUT_EXR already exists. See usage() for the
+# arguments.
 
 set -Eeuo pipefail
 
@@ -6,15 +13,38 @@ set -Eeuo pipefail
 # Logging / errors
 # -----------------------------------------------------------------------------
 
+#######################################
+# Prints a message with the [karma-helper] prefix.
+# Arguments:
+#   The message to print.
+# Outputs:
+#   Writes the message to stdout.
+#######################################
 log() {
     printf '[karma-helper] %s\n' "$*"
 }
 
+#######################################
+# Logs an error and exits.
+# Arguments:
+#   The error message.
+# Outputs:
+#   Writes the error to stdout.
+# Returns:
+#   Exits with status 1.
+#######################################
 die() {
     log "ERROR: $*"
     exit 1
 }
 
+#######################################
+# Prints usage and exits.
+# Outputs:
+#   Writes usage to stderr.
+# Returns:
+#   Exits with status 2.
+#######################################
 usage() {
     cat >&2 <<EOF
 Usage:
@@ -133,6 +163,15 @@ mkdir -p "$(dirname "$OUTPUT")"
 # Tractor after cleanup has completed.
 # -----------------------------------------------------------------------------
 
+#######################################
+# Removes the task workspace and exits with the original status.
+# Globals:
+#   WORK_DIR
+# Outputs:
+#   Writes a log message to stdout.
+# Returns:
+#   Exits with the status the script was exiting with.
+#######################################
 cleanup() {
     local rc=$?
 

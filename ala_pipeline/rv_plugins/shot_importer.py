@@ -1,9 +1,8 @@
-"""
-shot_importer.py  --  ALA Shot importer tool (payload)
+"""ALA Shot Importer payload for RV.
 
-Imported by shot_importer_mode.py only after RV's tk-rv bootstrap has
-finished, so the module-level `sgtk` below is the final (ALA) core rather
-than the core RV imported before swapping. Do not import this module earlier.
+Imported by shot_importer_mode.py only after RV's tk-rv bootstrap has finished,
+so the module-level `sgtk` below is the final (ALA) core rather than the core
+RV imported before swapping. Do not import this module earlier.
 """
 
 import re
@@ -22,12 +21,21 @@ except ImportError:
 
 
 def rv_main_window() -> Optional[QtWidgets.QMainWindow]:
+    """Gets RV's session window.
+
+    Returns:
+        The window, or None if it isn't available.
+    """
     try:
         return qtutils.sessionWindow()
     except Exception:
         return None
 
 class TaskSelectionDialog(QtWidgets.QDialog):
+    """Dialog that adds a step/task's latest review EXRs as sources.
+
+    Sources come from a whole sequence or the chosen shots.
+    """
     dlg_instance = None
  
     # Emitted when the user hits Apply, carries the selection dict
@@ -35,6 +43,11 @@ class TaskSelectionDialog(QtWidgets.QDialog):
  
     @classmethod
     def show_dialog(cls) -> "TaskSelectionDialog":
+        """Shows a new dialog, closing any open one.
+
+        Returns:
+            The dialog.
+        """
         if cls.dlg_instance:
             cls.dlg_instance.close()
             cls.dlg_instance.deleteLater()
@@ -44,6 +57,11 @@ class TaskSelectionDialog(QtWidgets.QDialog):
         return cls.dlg_instance
  
     def __init__(self, parent: Optional[QtWidgets.QWidget] = None) -> None:
+        """Gathers the sequences and shots and builds the UI.
+
+        Args:
+            parent: The parent widget, or None for RV's session window.
+        """
         super(TaskSelectionDialog, self).__init__(parent or rv_main_window())
 
         self.gather_path_info()
@@ -59,6 +77,10 @@ class TaskSelectionDialog(QtWidgets.QDialog):
         self.populate_tasks()
 
     def gather_path_info(self) -> None:
+        """Gets the project's sequences and shots from ShotGrid.
+
+        Also sets the tasks for each step.
+        """
         project_id = shotgun_utils.get_project_id()
         project_code = shotgun_utils.get_project_code()
         sg = shotgun_utils.get_tk_from_code(project_code).shotgun
@@ -95,6 +117,7 @@ class TaskSelectionDialog(QtWidgets.QDialog):
         }
  
     def build_ui(self) -> None:
+        """Creates the dialog's widgets and layout."""
         layout = QtWidgets.QVBoxLayout(self)
  
         main_label = QtWidgets.QLabel("Select target:")
@@ -176,10 +199,18 @@ class TaskSelectionDialog(QtWidgets.QDialog):
         layout.addWidget(apply_btn)
 
     def populate_sequences(self) -> None:
+        """Fills the sequence combo with the project's sequences."""
         self.sequence_combo.clear()
         self.sequence_combo.addItems(sorted(self.sequences_shots.keys()))
 
     def populate_shots(self, *args: object) -> None:
+        """Rebuilds the shot checkboxes for the current sequence.
+
+        The checkboxes are only shown in shot mode.
+
+        Args:
+            *args: Ignored signal arguments.
+        """
         self.shot_checkboxes = []
         while self.shot_grid.count():
             item = self.shot_grid.takeAt(0)
@@ -199,16 +230,32 @@ class TaskSelectionDialog(QtWidgets.QDialog):
         self.shot_container.setVisible(is_shot)
 
     def set_all_shots(self, checked: bool) -> None:
+        """Checks or unchecks every shot checkbox.
+
+        Args:
+            checked: Whether to check them.
+        """
         for cb in self.shot_checkboxes:
             cb.setChecked(checked)
     
     def populate_tasks(self, *args: object) -> None:
+        """Fills the task combo with the current step's tasks.
+
+        Args:
+            *args: Ignored signal arguments.
+        """
         tasks = self.step_tasks[self.step_combo.currentText()]
  
         self.task_combo.clear()
         self.task_combo.addItems(tasks)
  
     def get_selection(self) -> dict[str, Union[str, list[str]]]:
+        """Gets the current selection.
+
+        Returns:
+            The type ("shot" or "sequence"), sequence, checked shots, step and
+            task.
+        """
         is_shot = self.shot_rb.isChecked()
 
         return {
@@ -220,6 +267,10 @@ class TaskSelectionDialog(QtWidgets.QDialog):
         }
 
     def apply_selection(self) -> None:
+        """Emits the selection and adds its sources.
+
+        Shows a message instead if no shots are checked in shot mode.
+        """
         selection = self.get_selection()
 
         if selection["type"] == "shot" and not selection["shots"]:
@@ -236,6 +287,16 @@ class TaskSelectionDialog(QtWidgets.QDialog):
         )
 
 def add_sources(type: str, sequence: str, shots: list[str], step: str, task: str) -> None:
+    """Adds the latest review EXRs of a step/task as sources.
+
+    Args:
+        type: "shot" to use shots, or "sequence" for every shot in the
+            sequence.
+        sequence: The sequence code.
+        shots: The shot codes, used in shot mode.
+        step: The pipeline step.
+        task: The task.
+    """
     tk = shotgun_utils.get_tk()
 
     if type == "shot":
@@ -313,6 +374,14 @@ def add_sources(type: str, sequence: str, shots: list[str], step: str, task: str
         commands.addSources(all_sources)
 
 def get_latest_version_dir(parent_dir: Union[str, Path]) -> Optional[Path]:
+    """Finds the highest v### folder in a folder.
+
+    Args:
+        parent_dir: The folder to search.
+
+    Returns:
+        The folder, or None if there isn't one.
+    """
     dirs = [p for p in Path(parent_dir).iterdir()
             if p.is_dir() and re.fullmatch(r"v\d+", p.name)]
     return max(dirs, key=lambda p: int(p.name[1:]), default=None)

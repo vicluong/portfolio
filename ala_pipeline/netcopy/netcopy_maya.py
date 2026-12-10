@@ -1,3 +1,5 @@
+"""NetCopy implementation for Maya."""
+
 from pathlib import Path
 from typing import List
 import datetime
@@ -16,7 +18,20 @@ from pipeline_utils.netcopy_abstract import NetCopy
 
 
 class MayaNetCopy(NetCopy):
+    """NetCopy for Maya, storing copies as Maya binary files."""
     def export_selection(self, export_name: str, storage_path: Path) -> bool:
+        """Exports the selection to a .mb netcopy.
+
+        If the export fails in a .ma scene, offers to delete unknown nodes and
+        try again.
+
+        Args:
+            export_name: The name of the copy.
+            storage_path: The netcopy folder.
+
+        Returns:
+            True if the export succeeded.
+        """
         if not storage_path.exists():
             QtWidgets.QMessageBox.warning(
                 None,
@@ -95,6 +110,14 @@ class MayaNetCopy(NetCopy):
             return False
 
     def import_copy(self, import_path: Path) -> bool:
+        """Imports a netcopy into the current scene.
+
+        Args:
+            import_path: The netcopy file.
+
+        Returns:
+            True if the import succeeded.
+        """
         if not import_path.exists():
             QtWidgets.QMessageBox.warning(
                 None,
@@ -116,7 +139,14 @@ class MayaNetCopy(NetCopy):
             return False
 
     def get_all_copies(self, storage_path: Path) -> dict[Path, str]:
-        """Public interface: Retrieve all available copies with their timestamps."""
+        """Gets the .mb and .ma netcopies.
+
+        Args:
+            storage_path: The netcopy folder.
+
+        Returns:
+            Each copy's path mapped to its modified time, newest first.
+        """
         file_exts = ["*.mb", "*.ma"]
 
         copies = []
@@ -139,11 +169,20 @@ class MayaNetCopy(NetCopy):
         return copies_and_times
 
     def get_main_window(self) -> QtWidgets.QWidget:
-        """Public interface: Get the main window instance."""
+        """Gets Maya's main window.
+
+        Returns:
+            The main window.
+        """
         main_window_ptr = omui.MQtUtil.mainWindow()
         return wrapInstance(int(main_window_ptr), QtWidgets.QWidget)
 
     def create_optimise_dialog(self) -> bool:
+        """Asks whether to delete unknown nodes and retry the export.
+
+        Returns:
+            True if the user chose Yes.
+        """
         reply = QtWidgets.QMessageBox.question(None, 'Error Exporting', 
                                  "Do you want to try optimising the scene by deleting unknown nodes? This action is not undoable!",
                                  QtWidgets.QMessageBox.StandardButton.Yes | QtWidgets.QMessageBox.StandardButton.No)
