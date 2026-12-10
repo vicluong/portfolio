@@ -204,7 +204,10 @@ window.PORTFOLIO = {
           impact:
             "Focus is set by placing a locator in the scene rather than measuring and typing in distances, which makes depth of field and rack focuses much quicker to block out and adjust.",
           code: `${ALA_CODE}/focal_point_tracking`,
-          media: [{ src: "assets/media/focal_point_tracker1.png", alt: "Focal point locator driving camera depth of field" }],
+          media: [
+            { src: "assets/media/focus_point_tool.mp4", poster: "assets/media/focus_point_tool_poster.jpg", alt: "Moving the focal point locator to shift the camera depth of field live in the viewport" },
+            { src: "assets/media/focal_point_tracker1.png", alt: "Focal point locator driving camera depth of field" },
+          ],
         },
         {
           id: "comp-builder-light-groups",
