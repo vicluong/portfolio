@@ -175,10 +175,10 @@ def build_texture_parameters(node: hou.Node, texture_paths_info: list[tuple[str,
     # update_all_dropdown_parm.setJoinWithNext(True)
     
     place_all_textures_to_current_version_parm_callback_script = (
-        f"import hou; "
+        f"import hou; from houdini_pipeline import ala_texture_importer; "
         f"node = kwargs['node']; "
         f"material = node.parm(f'update_all_dropdown').evalAsString(); "
-        f"hou.phm().place_all_textures({texture_paths_info}, material, node);"
+        f"ala_texture_importer.place_all_textures({texture_paths_info}, material, node);"
         f"hou.ui.displayMessage("
         f"f'Created / Updated all primary textures for the material, {{material}}, to version: {version_str}', "
         f"title='Created / Updated Primary Textures'"
@@ -192,10 +192,10 @@ def build_texture_parameters(node: hou.Node, texture_paths_info: list[tuple[str,
     )
     
     update_all_textures_to_current_version_parm_callback_script = (
-        f"import hou; "
+        f"import hou; from houdini_pipeline import ala_texture_importer; "
         f"node = kwargs['node']; "
         f"material = node.parm(f'update_all_dropdown').evalAsString(); "
-        f"hou.phm().update_all_textures({texture_paths_info}, material, node);"
+        f"ala_texture_importer.update_all_textures({texture_paths_info}, material, node);"
         f"hou.ui.displayMessage("
         f"f'Updated ALL textures for the material, {{material}}, to version: {version_str}.', "
         f"title='Update All Textures'"
@@ -236,10 +236,10 @@ def build_texture_parameters(node: hou.Node, texture_paths_info: list[tuple[str,
         # dropdown_parm.setJoinWithNext(True)
         
         main_btn_callback_script = (
-            f"import hou; "
+            f"import hou; from houdini_pipeline import ala_texture_importer; "
             f"node = kwargs['node']; "
             f"material = node.parm(f'{tex_id}_type').evalAsString(); "
-            f"hou.phm().create_texture({texture_path_info}, material, node, False);"
+            f"ala_texture_importer.create_texture({texture_path_info}, material, node, False);"
             f"hou.ui.displayMessage("
             f"f'Created / Updated primary node, {texture_path_info[0]}, for the material, {{material}}, to version: {version_str}.', "
             f"title='Created / Updated Primary Node'"
@@ -254,10 +254,10 @@ def build_texture_parameters(node: hou.Node, texture_paths_info: list[tuple[str,
         primary_btn_parm.setJoinWithNext(True)
         
         create_additional_btn_callback_script = (
-            f"import hou; "
+            f"import hou; from houdini_pipeline import ala_texture_importer; "
             f"node = kwargs['node']; "
             f"material = node.parm(f'{tex_id}_type').evalAsString(); "
-            f"hou.phm().create_texture({texture_path_info}, material, node, True);"
+            f"ala_texture_importer.create_texture({texture_path_info}, material, node, True);"
             f"hou.ui.displayMessage("
             f"f'Created additional node of texture, {texture_path_info[0]}, for the material, {{material}}, to version: {version_str}.', "
             f"title='Created / Additional Node'"

@@ -1,4 +1,11 @@
 #!/usr/bin/env bash
+#
+# Renders one Karma frame as a Tractor task.
+#
+# Exports the LOP node's stage at FRAME to a local USD with
+# create_usd_stage.py, renders it with husk and moves the result to
+# OUTPUT_EXR. Does nothing if OUTPUT_EXR already exists. See usage() for the
+# arguments.
 
 set -Eeuo pipefail
 
@@ -6,16 +13,39 @@ set -Eeuo pipefail
 # Logging / errors
 # -----------------------------------------------------------------------------
 
+#######################################
+# Prints a message with the [karma-helper] prefix.
+# Arguments:
+#   The message to print.
+# Outputs:
+#   Writes the message to stdout.
+#######################################
 log() {
     printf '[karma-helper] %s\n' "$*"
 }
 
+#######################################
+# Logs an error and exits.
+# Arguments:
+#   The error message.
+# Outputs:
+#   Writes the error to stdout.
+# Returns:
+#   Exits with status 1.
+#######################################
 die() {
     FAIL_REASON="$*"
     log "ERROR: $*"
     exit 1
 }
 
+#######################################
+# Prints usage and exits.
+# Outputs:
+#   Writes usage to stderr.
+# Returns:
+#   Exits with status 2.
+#######################################
 usage() {
     cat >&2 <<EOF
 Usage:
@@ -78,6 +108,19 @@ LOG_FILE=""
 # as interruptions.
 # -----------------------------------------------------------------------------
 
+#######################################
+# Posts this task's failure to the job's Slack thread.
+# Does nothing if SLACK_TS is empty or the notifier script is missing.
+# Globals:
+#   SLACK_TS, SLACK_CONFIG, SCRIPT_DIR, HFS, JID, TID, LOP_NODE, FRAME,
+#   FAIL_REASON, LOG_FILE
+# Arguments:
+#   The exit status the task is failing with.
+# Outputs:
+#   Writes log messages to stdout.
+# Returns:
+#   0, whether or not the message sent.
+#######################################
 notify_slack_failure() {
     local rc="$1"
 
@@ -131,6 +174,16 @@ notify_slack_failure() {
 # Tractor after cleanup has completed.
 # -----------------------------------------------------------------------------
 
+#######################################
+# Reports a failure to Slack, removes the task workspace and exits with the
+# original status.
+# Globals:
+#   WORK_DIR
+# Outputs:
+#   Writes log messages to stdout.
+# Returns:
+#   Exits with the status the script was exiting with.
+#######################################
 cleanup() {
     local rc=$?
 
