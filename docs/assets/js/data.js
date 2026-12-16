@@ -83,8 +83,8 @@ window.PORTFOLIO = {
           impact:
             "Texture hand-off no longer depends on artists naming files correctly or copying paths between applications. Exports always land in the same versioned place with the same settings, UDIM sets are recognised automatically, and moving a material onto a new texture version is one click instead of re-linking every map, so lookdev keeps pace with texture updates.",
           code: `${ALA_CODE}/mari_to_houdini_pipeline`,
-          mediaLayout: "row", // show both images side by side instead of thumbnails
           media: [
+            { src: "assets/media/texture_importer.gif", alt: "ALA Texture Importer node loading the latest texture version into a Solaris material library in Houdini" },
             { src: "assets/media/mari_to_houdini_pipeline_preview1.png", alt: "Mari channel export" },
             { src: "assets/media/mari_to_houdini_pipeline_preview2.png", alt: "Houdini texture importer" },
           ],
@@ -99,6 +99,7 @@ window.PORTFOLIO = {
             "Sharing part of a scene with someone at another desk went from saving a temporary file, sending them the path and having them import it, to two clicks. TDs can hand fixes to artists in seconds, and artists can share set-ups like lights, shaders and cameras with each other without leaving their scene.",
           code: `${ALA_CODE}/netcopy`,
           media: [
+            { src: "assets/media/netcopy_main.gif", alt: "Sending a NetCopy from one Maya session and pasting it into another" },
             {
               src: "assets/media/netcopy.mp4",
               poster: "assets/media/netcopy_poster.jpg",
