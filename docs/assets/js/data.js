@@ -368,7 +368,7 @@ window.PORTFOLIO = {
           id: 'assignment',
           name: 'Assignment',
           description:
-            'Lets production assign assets and shot tasks to artists and toggle their progress. Assignments are stored as shared JSON, giving the whole crew a single source of truth for who owns what.',
+            'Lets production assign assets and shot tasks to artists and toggle their progress.',
           code: `${PIXIE_CODE}/blob/main/core/pixie_dust_ui/assignment_ui.py`,
           media: [],
         },
