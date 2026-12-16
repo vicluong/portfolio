@@ -71,7 +71,7 @@
       this.root.innerHTML = projects
         .map(
           ({ p, c }) => `
-          <a class="bar${c.fit === "contain" ? " is-contain" : ""}${p.featured ? " is-featured" : ""}" href="#work/${p.id}">
+          <a class="bar${c.fit === "contain" ? " is-contain" : ""}${p.featured ? " is-featured" : ""}${p.accent ? " is-accent" : ""}" href="#work/${p.id}">
             ${
               isVideo(c.src)
                 ? `<video class="bar-media" aria-label="${esc(c.alt || p.title)}" muted loop playsinline preload="none"
@@ -140,7 +140,7 @@
   tabsEl.innerHTML = data.projects
     .map((p) => {
       return `
-        <a class="project-tab ${p.featured ? "is-featured" : "is-minor"}" href="#work/${p.id}" role="tab" id="tab-${p.id}" aria-controls="project-detail" aria-selected="false">
+        <a class="project-tab ${p.featured ? "is-featured" : "is-minor"}${p.accent ? " is-accent" : ""}" href="#work/${p.id}" role="tab" id="tab-${p.id}" aria-controls="project-detail" aria-selected="false">
           <span class="project-tab-arrow">${arrowIcon}</span>
           <span class="project-tab-title">${esc(p.title)}</span>
           <span class="project-tab-meta">${esc(p.category)}</span>

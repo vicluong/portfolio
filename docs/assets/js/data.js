@@ -12,7 +12,8 @@
  *  (or first tool image) is used; projects with no images at all are left out.
  *  A cover can be an .mp4/.webm (plays muted and looping like a GIF; `poster` is its still).
  *  `summary` is the one-or-two-line description shown on a bar while it's open
- *  (falls back to the first sentence of `description`). `featured: true` makes a project's bar larger.
+ *  (falls back to the first sentence of `description`). `featured: true` colours a project blue.
+ *  `accent: true` gives a project its own colour.
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
@@ -34,7 +35,7 @@ window.PORTFOLIO = {
   projects: [
     {
       id: 'ala-pipeline',
-      featured: true, // shown larger on the home page
+      featured: true, // blue on the home page and Work tabs
       title: 'ALA Pipeline',
       category: 'Studio Pipeline',
       cover: {
@@ -330,7 +331,7 @@ window.PORTFOLIO = {
     },
     {
       id: 'pixie-dust',
-      featured: true, // shown larger on the home page
+      accent: true, // its own colour on the home page and Work tabs
       title: 'Pixie Dust',
       category: 'Project Pipeline',
       cover: {
@@ -407,7 +408,7 @@ window.PORTFOLIO = {
     },
     {
       id: 'snake-break',
-      featured: true, // shown larger on the home page
+      accent: true, // its own colour on the home page and Work tabs
       title: 'Snake Break',
       category: 'Game',
       cover: {
