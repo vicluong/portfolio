@@ -26,7 +26,7 @@ window.PORTFOLIO = {
   name: 'Victor Luong',
   role: 'Technical Director', // shown under your name on the home page
   blurb:
-    'Pipeline and tools developer. I maintain, expand and optimise pipelines, and build tools across Maya, Houdini, Nuke, RV, USD, Unreal and more.',
+    'Maintaining, expanding and optimising pipelines, building tools across Maya, Houdini, Nuke, RV, USD, Unreal and more.',
   github: REPO,
   linkedin: 'https://www.linkedin.com/in/victor-luong-82479b2b7',
   resume: 'assets/media/victor_luong_cv.png', // shown on the Resume page
