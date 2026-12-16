@@ -136,7 +136,6 @@
   const tabsEl = $("#project-tabs");
   const detailEl = $("#project-detail");
   let currentProject = null;
-  const sectionsLabel = (p) => p.sectionsLabel || "Tools";
 
   tabsEl.innerHTML = data.projects
     .map((p) => {
@@ -262,9 +261,8 @@
         </div>
         <dl class="project-facts">
           ${p.role ? `<div><dt>My role</dt><dd>${esc(p.role)}</dd></div>` : ""}
-          ${p.team ? `<div><dt>${esc(p.teamLabel || "Team")}</dt><dd>${esc(p.team)}</dd></div>` : ""}
+          ${p.team ? `<div><dt>${esc(p.teamLabel || "Team")}</dt><dd>${p.teamUrl ? `<a class="text-link" href="${esc(p.teamUrl)}" target="_blank" rel="noopener">${esc(p.team)} ${arrowIcon}</a>` : esc(p.team)}</dd></div>` : ""}
           <div><dt>Built with</dt><dd>${chips(p.builtWith)}</dd></div>
-          ${tools.length && p.numbered !== false ? `<div><dt>${esc(sectionsLabel(p))}</dt><dd>${tools.length} featured below</dd></div>` : ""}
           ${links ? `<div><dt>Links</dt><dd class="project-links">${links}</dd></div>` : ""}
         </dl>
         ${hasHero ? `<div class="project-hero tool-media" data-media="__project">${renderMedia(p)}</div>` : ""}

@@ -509,6 +509,7 @@ window.PORTFOLIO = {
         'A Maya tool that turns a folder of properly named texture maps into a finished material, built for the Soda Cuties project.',
       role: 'Tool developer',
       team: 'The Cuties',
+      teamUrl: 'https://www.instagram.com/soda.cuties',
       builtWith: ['Maya'],
       description:
         'Point it at a folder of properly named texture maps and it builds the material in Maya. Each map is matched to the right input by its name, so artists can skip wiring up shading networks by hand and go straight to look development.',
