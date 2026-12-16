@@ -122,7 +122,7 @@ window.PORTFOLIO = {
           summary:
             'Copy and paste between computers. An artist selects nodes, an asset or an animation, gives it a name and presses Send Copy. Anyone else in the studio can open NetCopy in the same application, find it in a searchable list of recent copies, and paste it straight into their own scene.',
           impact:
-            'Sharing part of a scene with someone at another desk can now be do near instantaneously all without leaving their scene.',
+            'Sharing part of a scene with someone at another desk can now be done near instantaneously all without leaving their scene.',
           code: `${ALA_CODE}/netcopy`,
           media: [
             {

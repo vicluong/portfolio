@@ -12,7 +12,9 @@
   - [Simple Maya Tool Suite](#simple-maya-tool-suite)
 
 ## ALA Pipeline
-Maintained, expanded upon and optimised the pipeline at UTS Animal Logic Academy. Notable implementations are listed below however a more extensive list of all contributions made to the ALA pipeline are visible in the ala_pipeline folder.
+Tools I built and maintained as Technical Director at UTS Animal Logic Academy, used every day by the studio's artists, from texturing and lighting through to comp and review.
+
+UTS Animal Logic Academy runs as a working studio, where artists make short films on an industry-style pipeline built on Maya, Houdini, Katana, Nuke, RV, USD, ShotGrid and a Tractor render farm. Throughout 2026 I maintained and expanded that pipeline for the artists and leads using it, helped move the studio's rendering from RenderMan to Houdini's Karma, and made the render farm more efficient. Notable tools are listed below; the full list is in the ala_pipeline folder.
 
 https://github.com/vicluong/portfolio/tree/main/ala_pipeline
 
@@ -22,7 +24,9 @@ https://github.com/vicluong/portfolio/tree/main/ala_pipeline
 
 **Built with:** Tractor, Houdini, Nuke
 
-Developed a pipeline between Houdini and Nuke that provides users with various render settings before automatically rendering denoised frames that then connect to Nuke review tools.
+Lighters drop a Farm Submitter node into their Solaris context, pick one or more shots, choose the passes and frame range, and press one button. Versioning, publishing, rendering denoised frames on the farm and setting up the shot for review in Nuke all happen automatically. A Slack variant exists that reports failed frames as they happen, so lighters know straight away.
+
+**Impact:** Rendering, publishing and preparing a shot for review became one button instead of a chain of separate steps, so lighters spend their time lighting rather than managing farm jobs. Every render reaches ShotGrid already published with optional bash comp and diagnostic ready for dailies.
 
 <p align="center">
   <img src="docs/assets/media/karma_lighting_submission.png" width="50%" alt="Karma Lighting Submission">
@@ -36,7 +40,9 @@ Developed a pipeline between Houdini and Nuke that provides users with various r
 
 **Built with:** Mari, Houdini
 
-Developed a pipeline between Mari and Houdini that streamlines the transfer of textures, automating the process of import and material setup while seamlessly integrating with the current ALA pipeline infrastructure.
+Texture artists export from Mari with one menu option to create the latest material folder of an asset where every channel is saved as an EXR. In Houdini, a Texture Importer node finds a specified version (defaulting to latest) and creates or updates the matching MaterialX image nodes with a button press.
+
+**Impact:** Texture hand-off no longer depends on artists naming files correctly or copying paths between applications. Exports always land in the same versioned place with the same settings, UDIM sets are recognised automatically, and moving a material onto a new texture version is one click instead of re-linking every map, so lookdev keeps pace with texture updates.
 
 <div align="center" style="display: flex; justify-content: center; align-items: center;">
   <img src="docs/assets/media/mari_to_houdini_pipeline_preview1.png" width="55%" alt="Mari to Houdini Pipeline - Preview 1">
@@ -47,10 +53,11 @@ Developed a pipeline between Mari and Houdini that streamlines the transfer of t
 
 #### NetCopy
 
-**Built with:** Maya, Houdini  
-**Integrated with:** Katana, Nuke
+**Built with:** Maya, Houdini, Katana, Nuke
 
-Developed a cross-DCC tool that can quickly transfer assets, animations and nodes to other desktops that share the same disk space.
+Copy and paste between computers. An artist selects nodes, an asset or an animation, gives it a name and presses Send Copy. Anyone else in the studio can open NetCopy in the same application, find it in a searchable list of recent copies, and paste it straight into their own scene.
+
+**Impact:** Sharing part of a scene with someone at another desk can now be done near instantaneously all without leaving their scene.
 
 <p align="center">
   <img src="docs/assets/media/netcopy1.png" width="50%" alt="NetCopy">
