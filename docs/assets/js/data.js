@@ -67,6 +67,11 @@ window.PORTFOLIO = {
           code: `${ALA_CODE}/karma_lighting_submission`,
           media: [
             {
+              src: "assets/media/karma_lighting_submission.mp4",
+              poster: "assets/media/karma_lighting_submission_poster.jpg",
+              alt: "Submitting a shot from the Lighting Farm Submitter and watching the jobs run on the Tractor farm",
+            },
+            {
               src: "assets/media/direct_submission.mp4",
               poster: "assets/media/direct_submission_poster.jpg",
               alt: "Choosing a shot and passes on the Lighting Farm Submitter node in Houdini Solaris",
